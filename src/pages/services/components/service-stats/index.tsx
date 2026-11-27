@@ -14,7 +14,7 @@ export function ServiceStats({ stats, isLoading = false }: ServiceStatsProps) {
   }
 
   return (
-    <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="w-full grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
         label="Total Services"
         value={Number(stats.totalServices || 0).toLocaleString()}

@@ -39,16 +39,16 @@ export function Header({
   return (
     <div
       className={[
-        "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-0.5",
+        "flex items-center justify-between gap-2.5 sm:gap-3 py-0.5",
         className,
       ].join(" ")}
     >
       {/* Title & Info with Tooltip on Left (No icon) */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex items-center gap-1.5 min-w-0">
         <h1
           title={typeof tooltipText === "string" ? tooltipText : undefined}
           className={[
-            "text-2xl font-bold tracking-tight text-slate-900",
+            "text-xl sm:text-2xl font-bold tracking-tight text-slate-900 truncate",
             titleClassName,
           ]
             .filter(Boolean)
@@ -63,7 +63,7 @@ export function Header({
               type="button"
               aria-label={typeof tooltipText === "string" ? tooltipText : "Information"}
               onClick={onInfoClick}
-              className="inline-flex size-5 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
+              className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
             >
               <Info aria-hidden="true" className="size-3.5" strokeWidth={2} />
             </Button>
@@ -82,14 +82,14 @@ export function Header({
 
       {/* Center Content if any */}
       {centerContent && (
-        <div className="flex items-center justify-center flex-1 overflow-x-auto">
+        <div className="hidden md:flex items-center justify-center flex-1 overflow-x-auto">
           {centerContent}
         </div>
       )}
 
       {/* Right side optional action buttons / children */}
       {(actions || children) && (
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {actions}
           {children}
         </div>

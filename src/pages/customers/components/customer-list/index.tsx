@@ -59,7 +59,120 @@ export function CustomerList({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
+    <>
+      {/* Mobile Card View (< md) */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {customers.map((customer) => {
+          const genderTag = genderLabels[customer.gender] || genderLabels.prefer_not_to_say;
+
+          return (
+            <div
+              key={customer.id}
+              className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-2.5"
+            >
+              {/* Header: Name, Gender & Total Spent */}
+              <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary font-bold text-xs">
+                    {getInitials(customer.name)}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-slate-900 text-xs truncate">
+                      {customer.name}
+                    </div>
+                    <span
+                      className={`inline-flex items-center rounded-full border px-2 py-0.2 text-[9px] font-medium ${genderTag.bg}`}
+                    >
+                      {genderTag.label}
+                    </span>
+                  </div>
+                </div>
+
+                {isColVisible("visitsSpend") && (
+                  <div className="text-right shrink-0">
+                    <div className="font-bold text-slate-900 text-xs">
+                      {formatPrice(customer.totalSpent)}
+                    </div>
+                    <div className="text-[10px] text-slate-500">
+                      <span className="font-semibold text-primary">{customer.totalVisits}</span>{" "}
+                      {customer.totalVisits === 1 ? "visit" : "visits"}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Details: Contact & Last Visit */}
+              <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+                {isColVisible("contact") && (
+                  <div className="flex flex-col gap-0.5 truncate">
+                    <a
+                      href={`tel:${customer.phone}`}
+                      className="flex items-center gap-1.5 font-medium text-slate-800 hover:text-primary transition"
+                    >
+                      <Phone className="size-3 text-slate-400 shrink-0" />
+                      <span className="truncate">{customer.phone}</span>
+                    </a>
+                    {customer.email && (
+                      <span className="flex items-center gap-1.5 text-slate-500 truncate text-[10px]">
+                        <Mail className="size-3 text-slate-400 shrink-0" />
+                        <span className="truncate">{customer.email}</span>
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {isColVisible("lastVisit") && (
+                  <div className="flex items-center justify-end gap-1.5 text-[11px] text-slate-600">
+                    <Calendar className="size-3 text-slate-400 shrink-0" />
+                    <span className="text-slate-400 text-[10px]">Last:</span>
+                    <span className={customer.lastVisit ? "font-medium text-slate-800 text-[11px]" : "text-slate-400 italic text-[10px]"}>
+                      {customer.lastVisit || "Never"}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Footer Actions */}
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                {isColVisible("history") ? (
+                  <Button
+                    type="button"
+                    onClick={() => onViewHistory(customer)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 shadow-2xs hover:border-primary hover:bg-primary-lighter hover:text-primary"
+                  >
+                    <History className="size-3 text-slate-500" />
+                    <span>View Services</span>
+                  </Button>
+                ) : <div />}
+
+                {isColVisible("actions") && (
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      onClick={() => onEdit(customer)}
+                      className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                      title="Edit Customer"
+                    >
+                      <Edit3 className="size-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => onDelete(customer.id)}
+                      className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 hover:text-rose-700"
+                      title="Delete Customer"
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table View (>= md) */}
+      <div className="hidden md:block overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="border-b border-slate-100 bg-slate-50 font-semibold uppercase tracking-wider text-slate-600">
@@ -202,6 +315,7 @@ export function CustomerList({
         </table>
       </div>
     </div>
+    </>
   );
 }
 

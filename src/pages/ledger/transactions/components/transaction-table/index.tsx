@@ -37,7 +37,92 @@ export function TransactionTable({ records, isLoading = false }: TransactionTabl
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
+    <>
+      {/* Mobile Card View (< md) */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {records.map((item) => {
+          const isPayment = item.type === "payment";
+          const isSuccess = item.status === "successful";
+
+          return (
+            <div
+              key={item.id}
+              className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-2.5"
+            >
+              {/* Header: Transaction ID, Type Badge & Amount */}
+              <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+                <div>
+                  <span className="font-mono text-xs font-bold text-slate-800 rounded-md bg-slate-100 px-2 py-0.5 border border-slate-200/80">
+                    {item.transactionId}
+                  </span>
+                  <div className="mt-1">
+                    {isPayment ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.2 text-[9px] font-semibold text-emerald-700">
+                        <ArrowDownLeft className="size-2.5" />
+                        Payment
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.2 text-[9px] font-semibold text-rose-700">
+                        <ArrowUpRight className="size-2.5" />
+                        Refund
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <span
+                    className={`font-mono text-xs font-bold ${
+                      isPayment ? "text-emerald-600" : "text-rose-600"
+                    }`}
+                  >
+                    {isPayment ? "+" : "-"}
+                    {formatPrice(item.amount, { space: true })}
+                  </span>
+                </div>
+              </div>
+
+              {/* Customer Info */}
+              <div className="text-xs">
+                <span className="font-semibold text-slate-900">{item.customerName}</span>
+                {item.notes && (
+                  <p className="text-[11px] text-slate-400 mt-0.5">{item.notes}</p>
+                )}
+              </div>
+
+              {/* Footer: Payment Method, Date & Status */}
+              <div className="flex items-center justify-between pt-1 text-[10px]">
+                <div className="flex items-center gap-2">
+                  <div className="inline-flex items-center gap-1 rounded-md bg-slate-50 px-1.5 py-0.5 text-slate-700 font-medium capitalize border border-slate-200">
+                    {item.paymentMethod === "cash" && <Banknote className="size-3 text-emerald-600" />}
+                    {item.paymentMethod === "card" && <CreditCard className="size-3 text-blue-600" />}
+                    {item.paymentMethod === "bank" && <Building2 className="size-3 text-purple-600" />}
+                    <span>{item.paymentMethod === "bank" ? "Bank" : item.paymentMethod === "card" ? "Card" : "Cash"}</span>
+                  </div>
+                  <span className="font-mono text-slate-400">{item.date}</span>
+                </div>
+
+                <div>
+                  {isSuccess ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.2 font-semibold text-emerald-700">
+                      <CheckCircle2 className="size-2.5" />
+                      Success
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.2 font-semibold text-rose-700">
+                      <XCircle className="size-2.5" />
+                      Failed
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table View (>= md) */}
+      <div className="hidden md:block overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="border-b border-slate-100 bg-slate-50 font-semibold text-slate-600 uppercase tracking-wider">
@@ -132,6 +217,7 @@ export function TransactionTable({ records, isLoading = false }: TransactionTabl
         </table>
       </div>
     </div>
+    </>
   );
 }
 

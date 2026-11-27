@@ -114,7 +114,181 @@ export function AppointmentList({
   const showActions = visibleColumns.actions !== false;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
+    <>
+      {/* Mobile Cards View (< md) */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {appointments.map((apt) => {
+          const badge = (apt.status && statusBadgeStyles[apt.status]) || defaultBadge;
+          const clientDisplayName = apt.clientName || "Client";
+          const clientDisplayPhone = apt.clientPhone || "N/A";
+          const serviceDisplayName = apt.serviceName || "Service";
+          const staffDisplayName = apt.staffName || "Specialist";
+
+          return (
+            <div
+              key={apt.id}
+              className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-2.5"
+            >
+              {/* Header: Apt #, Date/Time, and Status */}
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  {showAptNumber && (
+                    <span className="font-mono text-xs font-bold text-slate-800 rounded-md bg-slate-100 px-2 py-0.5 border border-slate-200/80 shrink-0">
+                      {formatAppointmentId(apt)}
+                    </span>
+                  )}
+                  {showDateTime && (
+                    <div className="flex items-center gap-1 text-[11px] text-slate-500 truncate">
+                      <Clock className="size-3 text-slate-400 shrink-0" />
+                      <span className="truncate">{apt.date || "N/A"}</span>
+                      <span className="text-slate-400 font-medium">·</span>
+                      <span className="truncate">{apt.time || "09:00 AM"}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Status Dropdown / Badge */}
+                {showStatus && (
+                  <div className="shrink-0">
+                    {apt.status === "completed" ? (
+                      <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${badge.bg} ${badge.text} ${badge.border}`}>
+                        Completed
+                      </span>
+                    ) : apt.status === "pending" ? (
+                      <span className="rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-[10px] font-semibold text-purple-700">
+                        Pending
+                      </span>
+                    ) : (
+                      <div className="relative inline-block">
+                        <select
+                          value={apt.status}
+                          onChange={(e) => {
+                            const val = e.target.value as AppointmentStatus;
+                            if (val === "completed" && !apt.hasInvoice) return;
+                            onStatusChange(apt.id, val);
+                          }}
+                          className={`appearance-none rounded-full border px-2.5 py-0.5 pr-5 text-[10px] font-semibold outline-none cursor-pointer ${badge.bg} ${badge.text} ${badge.border}`}
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="confirmed">Confirmed</option>
+                          <option value="in_progress">In Progress</option>
+                          <option value="completed" disabled={!apt.hasInvoice}>
+                            Completed {!apt.hasInvoice ? "(Pay First)" : ""}
+                          </option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+                        <ChevronDown className={`pointer-events-none absolute right-1.5 top-1/2 size-2.5 -translate-y-1/2 ${badge.text} opacity-70`} />
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Body: Client & Service Details */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0 flex-1">
+                  {showClient && (
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-[11px] font-bold text-primary">
+                        {clientDisplayName.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-slate-900 truncate">{clientDisplayName}</div>
+                        <div className="flex items-center gap-1 text-[11px] text-slate-500 truncate">
+                          <Phone className="size-3 text-slate-400 shrink-0" />
+                          <span>{clientDisplayPhone}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {showService && (
+                    <div className="text-xs font-medium text-slate-800 pt-0.5 truncate">
+                      {serviceDisplayName}
+                    </div>
+                  )}
+
+                  {showSpecialist && (
+                    <div className="flex items-center gap-1 text-[11px] text-slate-500 truncate">
+                      <User className="size-3 text-slate-400 shrink-0" />
+                      <span>{staffDisplayName}</span>
+                    </div>
+                  )}
+                </div>
+
+                {showPrice && (
+                  <div className="text-right shrink-0">
+                    <span className="text-xs font-bold text-slate-900 font-mono">
+                      {formatPrice(apt.price ?? 0)}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Actions Footer */}
+              {showActions && (
+                <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
+                  {apt.status === "pending" && (
+                    <Button
+                      type="button"
+                      onClick={() => onApprove ? onApprove(apt.id) : onStatusChange(apt.id, "confirmed")}
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700"
+                    >
+                      <Check className="size-3" />
+                      <span>Approve</span>
+                    </Button>
+                  )}
+
+                  {(apt.status === "confirmed" || apt.status === "in_progress") && !apt.hasInvoice && (
+                    <Button
+                      type="button"
+                      onClick={() => onCheckout?.(apt)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-primary-dark"
+                    >
+                      <CreditCard className="size-3" />
+                      <span>Checkout</span>
+                    </Button>
+                  )}
+
+                  {(apt.status === "completed" || apt.hasInvoice) && (
+                    <Button
+                      type="button"
+                      onClick={() => onPrintInvoice?.(apt)}
+                      title={apt.invoiceNumber ? `Print / Share Bill (${apt.invoiceNumber})` : "Print / Share Bill"}
+                      className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+                    >
+                      <Printer className="size-4" />
+                    </Button>
+                  )}
+
+                  <Button
+                    type="button"
+                    onClick={() => onView?.(apt)}
+                    title="View Appointment"
+                    className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100"
+                  >
+                    <Eye className="size-4" />
+                  </Button>
+
+                  {apt.status !== "completed" && !apt.hasInvoice && (
+                    <Button
+                      type="button"
+                      onClick={() => onEdit?.(apt)}
+                      title="Edit Appointment"
+                      className="rounded-lg border border-primary/20 bg-primary/5 p-1.5 text-primary hover:bg-primary/10"
+                    >
+                      <Pencil className="size-4" />
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table View (>= md) */}
+      <div className="hidden md:block overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1000px] text-left text-xs border-collapse">
           <thead className="border-b border-slate-100 bg-slate-50 font-semibold text-slate-600 uppercase tracking-wider">
@@ -356,6 +530,7 @@ export function AppointmentList({
         </table>
       </div>
     </div>
+    </>
   );
 }
 

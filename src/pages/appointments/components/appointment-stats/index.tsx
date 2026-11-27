@@ -27,7 +27,7 @@ export function AppointmentStats({ stats, isLoading = false }: AppointmentStatsP
   const cancelled = Number(stats?.cancelled) || 0;
 
   return (
-    <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="w-full grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
         label={t("appointments:stats.today", "Today Appointments")}
         value={today.toLocaleString()}

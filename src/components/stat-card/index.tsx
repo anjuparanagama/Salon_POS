@@ -48,15 +48,15 @@ export function StatCard({
     return (
       <article
         className={cn(
-          "w-full min-w-0 flex h-24 items-center justify-between rounded-2xl bg-white px-5 py-4 border border-slate-100 shadow-xs",
+          "w-full min-w-0 flex h-20 sm:h-24 items-center justify-between rounded-2xl bg-white px-3 sm:px-5 py-3 sm:py-4 border border-slate-100 shadow-xs",
           className,
         )}
       >
-        <div className="flex flex-col min-w-0 flex-1 pr-3 justify-center gap-2">
-          <Skeleton className="h-3.5 w-24 rounded-full" />
-          <Skeleton className="h-6 w-20 rounded-md" />
+        <div className="flex flex-col min-w-0 flex-1 pr-1.5 sm:pr-3 justify-center gap-1.5 sm:gap-2">
+          <Skeleton className="h-3 sm:h-3.5 w-16 sm:w-24 rounded-full" />
+          <Skeleton className="h-5 sm:h-6 w-14 sm:w-20 rounded-md" />
         </div>
-        <Skeleton variant="circular" className="size-11 shrink-0" />
+        <Skeleton variant="circular" className="size-9 sm:size-11 shrink-0" />
       </article>
     );
   }
@@ -69,21 +69,21 @@ export function StatCard({
     <article
       onClick={onClick}
       className={cn(
-        "w-full min-w-0 flex h-24 items-center justify-between rounded-2xl bg-white px-5 py-4 border border-slate-100 shadow-xs hover:shadow-sm transition-all duration-150",
+        "w-full min-w-0 flex h-20 sm:h-24 items-center justify-between rounded-2xl bg-white px-3 sm:px-5 py-3 sm:py-4 border border-slate-100 shadow-xs hover:shadow-sm transition-all duration-150",
         onClick && "cursor-pointer hover:border-slate-200",
         className,
       )}
     >
-      <div className="flex flex-col min-w-0 flex-1 pr-3 justify-center">
+      <div className="flex flex-col min-w-0 flex-1 pr-1.5 sm:pr-3 justify-center">
         <span
           title={labelTooltip}
-          className="text-xs sm:text-sm font-medium text-slate-500 truncate leading-tight"
+          className="text-[11px] sm:text-xs md:text-sm font-medium text-slate-500 truncate leading-tight"
         >
           {label}
         </span>
         <span
           title={valueTooltip}
-          className="text-xl font-bold text-slate-900 tracking-tight mt-1 leading-tight truncate"
+          className="text-base sm:text-lg md:text-xl font-bold text-slate-900 tracking-tight mt-0.5 sm:mt-1 leading-tight truncate"
         >
           {value}
         </span>
@@ -92,11 +92,11 @@ export function StatCard({
       {Icon && (
         <div
           className={cn(
-            "flex size-11 items-center justify-center rounded-full border-2 shrink-0",
+            "flex size-9 sm:size-11 items-center justify-center rounded-full border-2 shrink-0",
             resolvedIconColor,
           )}
         >
-          <Icon className="size-5 stroke-[1.8]" />
+          <Icon className="size-4 sm:size-5 stroke-[1.8]" />
         </div>
       )}
     </article>

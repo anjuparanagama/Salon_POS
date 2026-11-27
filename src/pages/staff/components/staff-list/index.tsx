@@ -63,7 +63,122 @@ export function StaffList({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
+    <>
+      {/* Mobile Card View (< md) */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {staffList.map((staff) => {
+          const isActive = staff.status === "active";
+
+          return (
+            <div
+              key={staff.id}
+              className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-2.5"
+            >
+              {/* Header: Staff ID, Avatar, Name & Status */}
+              <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary font-bold text-xs ring-2 ring-primary/10">
+                    {getInitials(staff.name)}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-slate-900 text-xs truncate">
+                      {staff.name}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[10px]">
+                      {visibleColumns.id !== false && (
+                        <span className="font-mono bg-slate-100 px-1 rounded text-slate-600 font-semibold">
+                          {formatStaffId(staff.id)}
+                        </span>
+                      )}
+                      {visibleColumns.role !== false && (
+                        <span className="text-slate-500 truncate">
+                          • {roleLabels[staff.role] || staff.role}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  {visibleColumns.status !== false && (
+                    <Button
+                      type="button"
+                      onClick={() => onToggleStatus(staff.id)}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium cursor-pointer transition ${
+                        isActive
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-slate-100 text-slate-600 border-slate-200"
+                      }`}
+                    >
+                      <span className={`size-1.5 rounded-full ${isActive ? "bg-emerald-500" : "bg-slate-400"}`} />
+                      {isActive ? "Active" : "Inactive"}
+                    </Button>
+                  )}
+                  {Boolean(staff.canAccessPos) && (
+                    <span className="flex items-center gap-1 text-[9px] text-emerald-600 font-medium">
+                      <ShieldCheck className="size-2.5" />
+                      POS Access
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Contact Info & Actions Footer */}
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex flex-col gap-0.5 text-[11px] text-slate-600 min-w-0">
+                  {visibleColumns.phone !== false && (
+                    <a
+                      href={`tel:${staff.phone}`}
+                      className="flex items-center gap-1.5 font-medium text-slate-800 hover:text-primary transition truncate"
+                    >
+                      <Phone className="size-3 text-slate-400 shrink-0" />
+                      <span className="truncate">{staff.phone}</span>
+                    </a>
+                  )}
+                  {visibleColumns.email !== false && staff.email && (
+                    <span className="flex items-center gap-1.5 text-slate-500 truncate text-[10px]">
+                      <Mail className="size-3 text-slate-400 shrink-0" />
+                      <span className="truncate">{staff.email}</span>
+                    </span>
+                  )}
+                </div>
+
+                {visibleColumns.actions !== false && (
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button
+                      type="button"
+                      onClick={() => onView(staff)}
+                      className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                      title="View Staff Details"
+                    >
+                      <Eye className="size-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => onEdit(staff)}
+                      className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                      title="Edit Staff Member"
+                    >
+                      <Edit3 className="size-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => onDelete(staff.id)}
+                      className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 hover:text-rose-700"
+                      title="Delete Staff Member"
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table View (>= md) */}
+      <div className="hidden md:block overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="border-b border-slate-100 bg-slate-50/80 font-semibold uppercase tracking-wider text-slate-600">
@@ -216,6 +331,7 @@ export function StaffList({
         </table>
       </div>
     </div>
+    </>
   );
 }
 

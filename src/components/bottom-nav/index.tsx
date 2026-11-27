@@ -215,20 +215,20 @@ export function BottomNav({
                   <span className="absolute -top-[1.25px] h-[3px] w-8 rounded-full bg-gradient-to-r from-[#D81B60] via-[#F06292] to-[#D81B60] shadow-[0_0_10px_#EC4899]" />
                 )}
 
-                {/* Tab Icon with active pill background */}
+                {/* Tab Icon */}
                 <div
-                  className={`flex h-8 w-11 items-center justify-center rounded-2xl transition-all duration-200 ${
+                  className={`flex h-8 w-11 items-center justify-center transition-all duration-200 ${
                     active
-                      ? "bg-gradient-to-r from-[#D81B60] to-[#AD1457] text-white shadow-md shadow-pink-600/30 scale-105"
+                      ? "text-pink-400 scale-110"
                       : "text-white/60 group-hover:text-white/80"
                   }`}
                 >
-                  <Icon className={`size-4.5 transition-transform duration-200 ${active ? "scale-105" : ""}`} />
+                  <Icon className="size-5 transition-transform duration-200" />
                 </div>
 
                 {/* Tab Label */}
                 <span
-                  className={`mt-1 text-[10px] font-medium tracking-tight transition-colors duration-200 ${
+                  className={`mt-0.5 text-[10px] font-medium tracking-tight transition-colors duration-200 ${
                     active ? "font-bold text-pink-300" : "text-white/55"
                   }`}
                 >
@@ -251,23 +251,23 @@ export function BottomNav({
               <span className="absolute -top-[1.25px] h-[3px] w-8 rounded-full bg-gradient-to-r from-[#D81B60] via-[#F06292] to-[#D81B60] shadow-[0_0_10px_#EC4899]" />
             )}
 
-            {/* Tab Icon with active pill */}
+            {/* Tab Icon */}
             <div
-              className={`relative flex h-8 w-11 items-center justify-center rounded-2xl transition-all duration-200 ${
+              className={`relative flex h-8 w-11 items-center justify-center transition-all duration-200 ${
                 isMoreOpen || isMoreRouteActive
-                  ? "bg-gradient-to-r from-[#D81B60] to-[#AD1457] text-white shadow-md shadow-pink-600/30 scale-105"
+                  ? "text-pink-400 scale-110"
                   : "text-white/60 group-hover:text-white/80"
               }`}
             >
-              <MoreHorizontal className="size-4.5" />
+              <MoreHorizontal className="size-5" />
               {/* Little notification dot if active on one of the 'More' pages */}
               {isMoreRouteActive && !isMoreOpen && (
-                <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-pink-400 ring-2 ring-[#2E041C]" />
+                <span className="absolute top-1 right-2 size-2 rounded-full bg-pink-400 ring-2 ring-[#2E041C]" />
               )}
             </div>
 
             <span
-              className={`mt-1 text-[10px] font-medium tracking-tight transition-colors duration-200 ${
+              className={`mt-0.5 text-[10px] font-medium tracking-tight transition-colors duration-200 ${
                 isMoreOpen || isMoreRouteActive ? "font-bold text-pink-300" : "text-white/55"
               }`}
             >

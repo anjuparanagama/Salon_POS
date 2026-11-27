@@ -75,7 +75,127 @@ export function ProductList({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
+    <>
+      {/* Mobile Card View (< md) */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {products.map((item) => {
+          const isOutOfStock = item.stock <= 0;
+          const isLowStock = !isOutOfStock && item.stock <= item.lowStockLevel;
+          const isActive = item.status === "active";
+
+          return (
+            <div
+              key={item.id}
+              onClick={() => onView(item)}
+              className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-2.5 cursor-pointer hover:border-slate-300 transition"
+            >
+              {/* Header: Image, Name, Brand & Price */}
+              <div className="flex items-start justify-between gap-2.5 border-b border-slate-100 pb-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100 flex items-center justify-center">
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="size-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <Package className="size-5 text-slate-400" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-slate-900 text-xs truncate">
+                      {item.name}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
+                      {item.sku && (
+                        <span className="font-mono bg-slate-100 px-1 rounded text-slate-600">
+                          {item.sku}
+                        </span>
+                      )}
+                      {item.brand && <span>• {item.brand}</span>}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <div className="font-bold text-slate-900 text-xs">
+                    {formatPrice(item.sellingPrice)}
+                  </div>
+                  <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.2 text-[9px] font-medium text-slate-600">
+                    {getCategoryLabel(item.category)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Status & Stock Badges + Actions */}
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {/* Stock Badge */}
+                  {isOutOfStock ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                      <AlertCircle className="size-2.5" />
+                      Out of stock
+                    </span>
+                  ) : isLowStock ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                      <AlertTriangle className="size-2.5" />
+                      Low ({item.stock})
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                      {item.stock} in stock
+                    </span>
+                  )}
+
+                  {/* Toggle Active Status */}
+                  <Button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleStatus?.(item.id);
+                    }}
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium transition ${
+                      isActive
+                        ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    <span className={`mr-1 size-1.5 rounded-full ${isActive ? "bg-emerald-500" : "bg-slate-400"}`} />
+                    {isActive ? "Active" : "Inactive"}
+                  </Button>
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                  <Button
+                    type="button"
+                    onClick={() => onView(item)}
+                    className="rounded-lg p-1.5 text-slate-400 hover:text-primary hover:bg-slate-100"
+                    title="View Details"
+                  >
+                    <Eye className="size-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => onEdit(item)}
+                    className="rounded-lg p-1.5 text-slate-400 hover:text-primary hover:bg-slate-100"
+                    title="Edit Product"
+                  >
+                    <Edit3 className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table View (>= md) */}
+      <div className="relative hidden md:block overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
       {/* Horizontal scroll container */}
       <div className="overflow-x-auto scrollbar-thin">
         <table className="w-full text-left text-xs whitespace-nowrap">
@@ -290,6 +410,7 @@ export function ProductList({
         </table>
       </div>
     </div>
+    </>
   );
 }
 

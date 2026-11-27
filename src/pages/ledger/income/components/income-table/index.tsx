@@ -29,7 +29,82 @@ export function IncomeTable({ records, isLoading = false, visibleColumns = {} }:
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
+    <>
+      {/* Mobile Card View (< md) */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {records.map((item) => (
+          <div
+            key={item.id}
+            className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-2.5"
+          >
+            {/* Header: Sale ID, Customer & Amount */}
+            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+              <div className="min-w-0">
+                {visibleColumns.customer !== false && (
+                  <div className="font-semibold text-slate-900 text-xs truncate">
+                    {item.customerName || "Walk-in"}
+                  </div>
+                )}
+                {visibleColumns.saleId !== false && (
+                  <span className="font-mono text-[10px] text-slate-500 font-semibold">
+                    {item.saleId}
+                  </span>
+                )}
+              </div>
+
+              {visibleColumns.amount !== false && (
+                <div className="text-right shrink-0">
+                  <span className="font-bold text-emerald-600 font-mono text-xs">
+                    {formatPrice(item.amount, { space: true })}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Description */}
+            {visibleColumns.description !== false && item.description && (
+              <p className="text-[11px] text-slate-600 line-clamp-2">
+                {item.description}
+              </p>
+            )}
+
+            {/* Footer: Income Type, Payment Method, Date */}
+            <div className="flex items-center justify-between pt-1 text-[10px]">
+              <div className="flex items-center gap-1.5">
+                {visibleColumns.incomeType !== false && (
+                  item.incomeType === "service" ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-pink-200 bg-pink-50 px-2 py-0.2 font-semibold text-primary">
+                      <Scissors className="size-2.5" />
+                      Service
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-purple-200 bg-purple-50 px-2 py-0.2 font-semibold text-purple-700">
+                      <Package className="size-2.5" />
+                      Product
+                    </span>
+                  )
+                )}
+
+                {visibleColumns.paymentMethod !== false && (
+                  <div className="inline-flex items-center gap-1 rounded-md bg-slate-50 px-1.5 py-0.5 text-slate-700 font-medium capitalize border border-slate-200">
+                    {item.paymentMethod === "cash" && <Banknote className="size-3 text-emerald-600" />}
+                    {item.paymentMethod === "card" && <CreditCard className="size-3 text-blue-600" />}
+                    {item.paymentMethod === "bank" && <Building2 className="size-3 text-purple-600" />}
+                    <span>{item.paymentMethod === "bank" ? "Bank" : item.paymentMethod === "card" ? "Card" : "Cash"}</span>
+                  </div>
+                )}
+              </div>
+
+              {visibleColumns.date !== false && (
+                <span className="font-mono text-slate-400">{item.date}</span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Table View (>= md) */}
+      <div className="hidden md:block overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="border-b border-slate-100 bg-slate-50 font-semibold text-slate-600 uppercase tracking-wider">
@@ -117,6 +192,7 @@ export function IncomeTable({ records, isLoading = false, visibleColumns = {} }:
         </table>
       </div>
     </div>
+    </>
   );
 }
 

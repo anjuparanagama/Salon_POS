@@ -108,22 +108,22 @@ export function TableToolbar({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs",
+        "flex items-center justify-between gap-1.5 sm:gap-3 text-xs",
         className
       )}
     >
       {/* Left: Combined Search input with dropdown prefix + Filter popover button */}
-      <div className="flex items-center gap-2 flex-1 max-w-full sm:max-w-md">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 max-w-full sm:max-w-md">
         {onSearchChange && (
-          <div className="flex items-center flex-1 rounded-lg border border-slate-200 bg-white shadow-2xs focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition overflow-hidden">
+          <div className="flex items-center flex-1 min-w-0 h-9 rounded-lg border border-slate-200 bg-white shadow-2xs focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition overflow-hidden">
             {/* Search Field Dropdown Selector */}
             {hasSearchPrefix && (
-              <div className="relative border-r border-slate-200 shrink-0 bg-slate-50/50 hover:bg-slate-50 transition">
+              <div className="relative border-r border-slate-200 shrink-0 h-full bg-slate-50/50 hover:bg-slate-50 transition flex items-center">
                 <select
                   value={searchField || searchFieldOptions[0]?.value}
                   onChange={(e) => onSearchFieldChange(e.target.value)}
                   aria-label="Search by Field"
-                  className="appearance-none bg-transparent pl-3 pr-7 py-2 text-xs font-medium text-slate-700 outline-none cursor-pointer"
+                  className="h-full appearance-none bg-transparent pl-2 sm:pl-3 pr-5 sm:pr-7 py-0 text-[11px] sm:text-xs font-medium text-slate-700 outline-none cursor-pointer max-w-[85px] sm:max-w-none truncate"
                 >
                   {searchFieldOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -131,30 +131,30 @@ export function TableToolbar({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 size-3 text-slate-400" />
+                <ChevronDown className="pointer-events-none absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 size-2.5 sm:size-3 text-slate-400" />
               </div>
             )}
 
             {/* Search Text Input */}
-            <div className="relative flex-1 flex items-center">
+            <div className="relative flex-1 min-w-0 h-full flex items-center">
               <Input
                 type="text"
                 placeholder={searchPlaceholder}
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="w-full h-auto border-0 bg-transparent pl-3 pr-8 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none shadow-none ring-0 focus-visible:ring-0"
+                className="w-full h-full border-0 bg-transparent pl-2 sm:pl-3 pr-7 sm:pr-8 py-0 text-[11px] sm:text-xs text-slate-800 placeholder-slate-400 outline-none shadow-none ring-0 focus-visible:ring-0 min-w-0"
               />
               {search ? (
                 <Button
                   type="button"
                   onClick={() => onSearchChange("")}
-                  className="absolute right-2.5 size-4 text-slate-400 hover:text-slate-600 transition cursor-pointer z-10"
+                  className="absolute right-2 size-3.5 sm:size-4 text-slate-400 hover:text-slate-600 transition cursor-pointer z-10"
                   title="Clear search"
                 >
-                  <X className="size-3.5" />
+                  <X className="size-3 sm:size-3.5" />
                 </Button>
               ) : (
-                <Search className="pointer-events-none absolute right-2.5 size-4 text-slate-400" />
+                <Search className="pointer-events-none absolute right-2 size-3.5 sm:size-4 text-slate-400" />
               )}
             </div>
           </div>
@@ -162,20 +162,20 @@ export function TableToolbar({
 
         {/* Filter Popover Button */}
         {hasFilterPopover && (
-          <div className="relative" ref={filterRef}>
+          <div className="relative shrink-0" ref={filterRef}>
             <Button
               type="button"
               onClick={() => setIsFilterOpen((prev) => !prev)}
               aria-label="Toggle filters"
               title="Filter records"
               className={cn(
-                "relative flex items-center justify-center size-9 rounded-lg border transition shadow-2xs cursor-pointer",
+                "relative flex items-center justify-center size-9 rounded-lg border transition shadow-2xs cursor-pointer shrink-0",
                 isFilterActive || isFilterOpen
                   ? "border-primary bg-primary-lighter/40 text-primary font-semibold ring-2 ring-primary/20"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               )}
             >
-              <Filter className="size-4" />
+              <Filter className="size-3.5 sm:size-4" />
               {activeFilterCount > 0 && (
                 <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white shadow-xs">
                   {activeFilterCount}
@@ -229,19 +229,19 @@ export function TableToolbar({
       </div>
 
       {/* Right: Page Size Dropdown, Column Visibility Toggle, Export CSV */}
-      <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-end">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 justify-end">
         {extraRight}
 
         {/* Page size selector */}
         {hasPageSize && (
-          <div className="flex items-center gap-1.5 text-xs text-slate-600">
-            <span className="whitespace-nowrap font-normal">Page size</span>
-            <div className="relative">
+          <div className="flex items-center gap-1 text-xs text-slate-600 shrink-0">
+            <span className="hidden sm:inline whitespace-nowrap font-normal">Page size</span>
+            <div className="relative h-9 flex items-center">
               <select
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
                 aria-label="Select page size"
-                className="appearance-none rounded-lg border border-slate-200 bg-white pl-2.5 pr-6 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer shadow-2xs hover:bg-slate-50 transition"
+                className="h-9 appearance-none rounded-lg border border-slate-200 bg-white pl-2 sm:pl-2.5 pr-5 sm:pr-6 py-0 text-xs font-medium text-slate-700 outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer shadow-2xs hover:bg-slate-50 transition"
               >
                 {pageSizeOptions.map((opt) => (
                   <option key={opt} value={opt}>
@@ -254,16 +254,16 @@ export function TableToolbar({
           </div>
         )}
 
-        {/* Column toggle button */}
+        {/* Column toggle button - Hidden on mobile (< sm) */}
         {hasColumnsToggle && (
-          <div className="relative" ref={columnRef}>
+          <div className="relative hidden sm:block shrink-0" ref={columnRef}>
             <Button
               type="button"
               onClick={() => setIsColumnMenuOpen((prev) => !prev)}
               aria-label="Toggle visible columns"
               title="Toggle visible columns"
               className={cn(
-                "flex items-center justify-center size-8.5 rounded-lg border transition shadow-2xs cursor-pointer",
+                "flex items-center justify-center size-9 rounded-lg border transition shadow-2xs cursor-pointer",
                 isColumnMenuOpen
                   ? "border-primary bg-primary-lighter/30 text-primary"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
@@ -309,9 +309,9 @@ export function TableToolbar({
             onClick={onExportCsv}
             aria-label="Export to CSV"
             title="Export to CSV"
-            className="flex items-center justify-center size-8.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 shadow-2xs transition cursor-pointer"
+            className="flex items-center justify-center size-9 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 shadow-2xs transition cursor-pointer shrink-0"
           >
-            <Download className="size-4 text-slate-600" />
+            <Download className="size-3.5 sm:size-4 text-slate-600" />
           </Button>
         )}
       </div>

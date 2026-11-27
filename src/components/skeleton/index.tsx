@@ -264,13 +264,13 @@ export function CardGridSkeleton({
 export function StatCardSkeleton({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`w-full min-w-0 flex h-24 items-center justify-between rounded-2xl bg-white px-5 py-4 border border-slate-100 shadow-xs ${className}`}
+      className={`w-full min-w-0 flex h-20 sm:h-24 items-center justify-between rounded-2xl bg-white px-3 sm:px-5 py-3 sm:py-4 border border-slate-100 shadow-xs ${className}`}
     >
-      <div className="flex flex-col min-w-0 flex-1 pr-3 justify-center gap-2">
-        <Skeleton className="h-3.5 w-24 rounded-full" />
-        <Skeleton className="h-6 w-20 rounded-md" />
+      <div className="flex flex-col min-w-0 flex-1 pr-1.5 sm:pr-3 justify-center gap-1.5 sm:gap-2">
+        <Skeleton className="h-3 sm:h-3.5 w-16 sm:w-24 rounded-full" />
+        <Skeleton className="h-5 sm:h-6 w-14 sm:w-20 rounded-md" />
       </div>
-      <Skeleton variant="circular" className="size-11 shrink-0" />
+      <Skeleton variant="circular" className="size-9 sm:size-11 shrink-0" />
     </div>
   );
 }
@@ -288,7 +288,7 @@ export function StatCardsGridSkeleton({
 }) {
   return (
     <div
-      className={`w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 ${className}`}
+      className={`w-full grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 ${className}`}
     >
       {Array.from({ length: count }).map((_, i) => (
         <StatCardSkeleton key={i} />

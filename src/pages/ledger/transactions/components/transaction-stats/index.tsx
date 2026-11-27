@@ -11,11 +11,11 @@ export type TransactionStatsProps = {
 
 export function TransactionStats({ stats, isLoading = false }: TransactionStatsProps) {
   if (isLoading) {
-    return <StatCardsGridSkeleton count={3} className="sm:grid-cols-3 lg:grid-cols-3" />;
+    return <StatCardsGridSkeleton count={3} className="grid-cols-2 sm:grid-cols-3 lg:grid-cols-3" />;
   }
 
   return (
-    <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div className="w-full grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-3">
       <StatCard
         label="Total Transactions"
         value={Number(stats.totalTransactions || 0).toLocaleString()}
@@ -33,6 +33,7 @@ export function TransactionStats({ stats, isLoading = false }: TransactionStatsP
         value={formatPrice(stats.totalRefunded, { space: true })}
         icon={RotateCcw}
         color="rose"
+        className="col-span-2 sm:col-span-1"
       />
     </div>
   );
