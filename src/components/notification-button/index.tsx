@@ -30,12 +30,19 @@ export function NotificationButton({
       ].join(" ")}
     >
       <Bell aria-hidden="true" className="size-3.5 sm:size-4" strokeWidth={2.25} />
-      {showDot && (
+      {notificationCount !== undefined && notificationCount > 0 ? (
+        <span
+          className="absolute -top-0.5 -right-0.5 flex min-w-4 h-4 items-center justify-center rounded-full bg-[#D9145A] px-1 text-[9px] font-bold text-white shadow-xs ring-2 ring-white"
+          aria-label={`${notificationCount} unread notifications`}
+        >
+          {notificationCount > 99 ? "99+" : notificationCount}
+        </span>
+      ) : showDot ? (
         <span
           className="absolute top-1.5 right-2 size-2 rounded-full bg-[#D9145A] ring-2 ring-white"
-          aria-label={notificationCount ? `${notificationCount} unread notifications` : "New notifications"}
+          aria-label="New notifications"
         />
-      )}
+      ) : null}
     </Button>
   );
 }

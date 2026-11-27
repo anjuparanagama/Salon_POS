@@ -18,6 +18,7 @@ import MainLayout from "./layout/main";
 import { AppRoutes } from "./routes";
 import { ROUTES } from "./routes/sidebar.routes";
 import { AuthProvider } from "./context/auth-provider";
+import { NotificationProvider } from "./context/notification-provider";
 import { useAuth } from "./context/use-auth";
 import type { BreadcrumbItem } from "./components/topheader";
 import type { SidebarItem } from "./interface/routes.types";
@@ -229,7 +230,9 @@ export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppContent />
+        <NotificationProvider>
+          <AppContent />
+        </NotificationProvider>
       </AuthProvider>
     </BrowserRouter>
   );

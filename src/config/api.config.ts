@@ -140,4 +140,9 @@ export const API_ENDPOINTS = {
     BASE: "/api/v1/salon/packages",
     REQUEST_UPGRADE: "/api/v1/salon/packages/request-upgrade",
   },
+  NOTIFICATIONS: {
+    BASE: "/api/v1/salon/notifications",
+    READ_ALL: "/api/v1/salon/notifications/read-all",
+    READ_BY_ID: (id: string) => `/api/v1/salon/notifications/${id}/read`,
+  },
 } as const;

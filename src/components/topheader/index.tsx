@@ -1,12 +1,15 @@
+import { useState } from "react";
 import { Home, CreditCard } from "lucide-react";
 import type { UserProfile } from "../../interface/user.types";
 import type { BreadcrumbItem } from "../../interface/breadcrumb.types";
 import Breadcrumb from "../breadcrumb";
 import SearchBar from "../search-bar";
 import NotificationButton from "../notification-button";
+import NotificationDropdown from "../notification-dropdown";
 import UserProfileDropdown from "../user-profile-dropdown";
 import { Button } from "../button";
 import { PwaInstallButton } from "../pwa-install";
+import { useNotifications } from "../../context/use-notification";
 
 export type { UserProfile, BreadcrumbItem };
 
@@ -44,7 +47,7 @@ const defaultUser: UserProfile = {
 export function TopHeader({
   breadcrumbs = defaultBreadcrumbs,
   user = defaultUser,
-  hasNotification = true,
+  hasNotification,
   notificationCount,
   searchPlaceholder,
   onSearchChange,
@@ -58,6 +61,18 @@ export function TopHeader({
   onPosClick,
   className = "",
 }: TopHeaderProps) {
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+
+  let unreadCount = 0;
+  try {
+    const notif = useNotifications();
+    unreadCount = notif.unreadCount;
+  } catch {
+    // If rendered outside provider
+  }
+
+  const effectiveHasNotification = hasNotification !== undefined ? hasNotification : unreadCount > 0;
+  const effectiveCount = notificationCount !== undefined ? notificationCount : unreadCount;
   return (
     <header
       className={[
@@ -106,12 +121,21 @@ export function TopHeader({
           <span className="hidden sm:inline">POS Terminal</span>
         </Button>
 
-        {/* Notification Button Component */}
-        <NotificationButton
-          hasNotification={hasNotification}
-          notificationCount={notificationCount}
-          onClick={onNotificationClick}
-        />
+        {/* Notification Button Component & Popover Dropdown */}
+        <div className="relative">
+          <NotificationButton
+            hasNotification={effectiveHasNotification}
+            notificationCount={effectiveCount}
+            onClick={() => {
+              setIsNotificationOpen((prev) => !prev);
+              onNotificationClick?.();
+            }}
+          />
+
+          {isNotificationOpen && (
+            <NotificationDropdown onClose={() => setIsNotificationOpen(false)} />
+          )}
+        </div>
 
         {/* Vertical divider */}
         <div className="h-5 w-px bg-slate-200 mx-0.5 sm:mx-1" />
