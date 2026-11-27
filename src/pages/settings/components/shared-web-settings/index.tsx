@@ -1,4 +1,5 @@
 import { useState, useEffect, type FormEvent } from "react";
+import { useNavigate } from "react-router";
 import {
   Globe,
   ExternalLink,
@@ -19,11 +20,13 @@ import {
   Eye,
   EyeOff,
   Link2,
+  Lock,
 } from "lucide-react";
 import { Button } from "../../../../components/button";
 import { Input } from "../../../../components/input";
 import { FormSkeleton } from "../../../../components/skeleton";
 import { sharedWebService } from "../../../../services/shared-web.service";
+import { useSubscription } from "../../../../context/use-subscription";
 import { PUBLIC_WEB_URL } from "../../../../config/api.config";
 import type {
   SharedWebSettingsState,
@@ -96,6 +99,9 @@ const PRESET_SECONDARY_COLORS = [
 ];
 
 export function SharedWebSettingsView() {
+  const navigate = useNavigate();
+  const { hasFeature, activePlan } = useSubscription();
+  const isSharedWebAllowed = hasFeature("shared web");
   const [activeTab, setActiveTab] = useState<SharedWebTab>("branding");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -269,6 +275,38 @@ export function SharedWebSettingsView() {
 
   if (loading) {
     return <FormSkeleton />;
+  }
+
+  if (!isSharedWebAllowed) {
+    return (
+      <div className="flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-3xl border border-pink-200/60 bg-gradient-to-b from-[#FFF5F8] to-white shadow-xs max-w-2xl mx-auto space-y-4 my-6">
+        <div className="flex size-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#D81B60] to-pink-400 text-white shadow-lg shadow-pink-500/20">
+          <Globe className="size-8" />
+        </div>
+        <div className="space-y-1.5 max-w-md">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100/70 border border-pink-200 text-[#D81B60] text-xs font-bold">
+            <Lock className="size-3" />
+            <span>Pro Tier Exclusive</span>
+          </div>
+          <h3 className="text-xl font-extrabold text-slate-900 tracking-tight pt-1">
+            Online Booking Website
+          </h3>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Public booking web profile & direct online appointment links are included in the <strong className="text-slate-800">Professional Salon & Spa</strong> package. Your current package (<strong className="text-primary">{activePlan?.name || "Starter Boutique"}</strong>) does not include Shared Web.
+          </p>
+        </div>
+
+        <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
+          <Button
+            type="button"
+            onClick={() => navigate("/packages")}
+            className="rounded-xl bg-gradient-to-r from-[#D81B60] to-[#E91E63] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-pink-500/25 hover:opacity-95 transition cursor-pointer"
+          >
+            Upgrade to Professional Plan
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (

@@ -16,20 +16,29 @@ import PackagesPage from "../pages/packages";
 import CheckoutPage from "../pages/checkout";
 import { ROUTES } from "./sidebar.routes";
 import { useAuth } from "../context/use-auth";
+import { useSubscription } from "../context/use-subscription";
+import { PackageLockedView } from "../components/package-locked-view";
 
 function ProtectedRoute({
   children,
   requiredPermission,
+  requiredPage,
 }: {
   children: ReactNode;
   requiredPermission?: string;
+  requiredPage?: string;
 }) {
   const { isAuthenticated, hasPermission } = useAuth();
+  const { hasPageAccess, loading: subLoading } = useSubscription();
+
   if (!isAuthenticated) {
     return <Navigate to={ROUTES.LOGIN} replace />;
   }
   if (requiredPermission && !hasPermission(requiredPermission)) {
     return <Navigate to={ROUTES.DASHBOARD} replace />;
+  }
+  if (requiredPage && !subLoading && !hasPageAccess(requiredPage)) {
+    return <PackageLockedView pageName={requiredPage} />;
   }
   return <>{children}</>;
 }
@@ -53,7 +62,7 @@ export function AppRoutes() {
       <Route
         path={ROUTES.APPOINTMENTS}
         element={
-          <ProtectedRoute requiredPermission="viewAppointments">
+          <ProtectedRoute requiredPermission="viewAppointments" requiredPage="appointments">
             <Appointments />
           </ProtectedRoute>
         }
@@ -61,7 +70,7 @@ export function AppRoutes() {
       <Route
         path={ROUTES.SERVICES}
         element={
-          <ProtectedRoute requiredPermission="manageServices">
+          <ProtectedRoute requiredPermission="manageServices" requiredPage="services">
             <Services />
           </ProtectedRoute>
         }
@@ -69,7 +78,7 @@ export function AppRoutes() {
       <Route
         path={ROUTES.CUSTOMERS}
         element={
-          <ProtectedRoute requiredPermission="viewCustomers">
+          <ProtectedRoute requiredPermission="viewCustomers" requiredPage="customers">
             <Customers />
           </ProtectedRoute>
         }
@@ -77,7 +86,7 @@ export function AppRoutes() {
       <Route
         path={ROUTES.STAFF}
         element={
-          <ProtectedRoute requiredPermission="manageStaff">
+          <ProtectedRoute requiredPermission="manageStaff" requiredPage="staff">
             <Staff />
           </ProtectedRoute>
         }
@@ -85,7 +94,7 @@ export function AppRoutes() {
       <Route
         path={ROUTES.PRODUCTS}
         element={
-          <ProtectedRoute requiredPermission="viewProducts">
+          <ProtectedRoute requiredPermission="viewProducts" requiredPage="products">
             <Products />
           </ProtectedRoute>
         }
@@ -97,7 +106,7 @@ export function AppRoutes() {
       <Route
         path={ROUTES.LEDGER_INCOME}
         element={
-          <ProtectedRoute requiredPermission="viewFinancialLedger">
+          <ProtectedRoute requiredPermission="viewFinancialLedger" requiredPage="ledger">
             <LedgerIncome />
           </ProtectedRoute>
         }
@@ -105,7 +114,7 @@ export function AppRoutes() {
       <Route
         path={ROUTES.LEDGER_EXPENSES}
         element={
-          <ProtectedRoute requiredPermission="viewFinancialLedger">
+          <ProtectedRoute requiredPermission="viewFinancialLedger" requiredPage="ledger">
             <LedgerExpenses />
           </ProtectedRoute>
         }
@@ -113,7 +122,7 @@ export function AppRoutes() {
       <Route
         path={ROUTES.LEDGER_TRANSACTIONS}
         element={
-          <ProtectedRoute requiredPermission="viewFinancialLedger">
+          <ProtectedRoute requiredPermission="viewFinancialLedger" requiredPage="ledger">
             <LedgerTransactions />
           </ProtectedRoute>
         }
@@ -137,7 +146,7 @@ export function AppRoutes() {
       <Route
         path={ROUTES.CHECKOUT}
         element={
-          <ProtectedRoute requiredPermission="accessPosCheckout">
+          <ProtectedRoute requiredPermission="accessPosCheckout" requiredPage="checkout">
             <CheckoutPage />
           </ProtectedRoute>
         }
@@ -145,7 +154,7 @@ export function AppRoutes() {
       <Route
         path="/checkout/:appointmentId"
         element={
-          <ProtectedRoute requiredPermission="accessPosCheckout">
+          <ProtectedRoute requiredPermission="accessPosCheckout" requiredPage="checkout">
             <CheckoutPage />
           </ProtectedRoute>
         }

@@ -19,6 +19,8 @@ import { AppRoutes } from "./routes";
 import { ROUTES } from "./routes/sidebar.routes";
 import { AuthProvider } from "./context/auth-provider";
 import { NotificationProvider } from "./context/notification-provider";
+import { SubscriptionProvider } from "./context/subscription-provider";
+import { useSubscription } from "./context/use-subscription";
 import { useAuth } from "./context/use-auth";
 import type { BreadcrumbItem } from "./components/topheader";
 import type { SidebarItem } from "./interface/routes.types";
@@ -28,9 +30,10 @@ function AppContent() {
   const location = useLocation();
   const { t } = useTranslation("common");
   const { user, isAuthenticated, logout } = useAuth();
+  const { hasPageAccess, hasFeature } = useSubscription();
 
-  const translatedSidebarRoutes: SidebarItem[] = useMemo(
-    () => [
+  const translatedSidebarRoutes: SidebarItem[] = useMemo(() => {
+    const rawRoutes: SidebarItem[] = [
       {
         label: t("nav.dashboard", "Dashboard"),
         href: ROUTES.DASHBOARD,
@@ -71,21 +74,22 @@ function AppContent() {
             href: ROUTES.LEDGER_INCOME,
             icon: TrendingUp,
           },
-          {
-            label: t("nav.expenses", "Expenses"),
-            href: ROUTES.LEDGER_EXPENSES,
-            icon: TrendingDown,
-          },
-          // {
-          //   label: t("nav.transactions", "Transactions"),
-          //   href: ROUTES.LEDGER_TRANSACTIONS,
-          //   icon: ArrowLeftRight,
-          // },
+          ...(hasFeature("expense")
+            ? [
+                {
+                  label: t("nav.expenses", "Expenses"),
+                  href: ROUTES.LEDGER_EXPENSES,
+                  icon: TrendingDown,
+                },
+              ]
+            : []),
         ],
       },
-    ],
-    [t]
-  );
+    ];
+
+    // Filter by allowed page access
+    return rawRoutes.filter((r) => hasPageAccess(r.href));
+  }, [t, hasPageAccess, hasFeature]);
 
   const getBreadcrumbs = (): BreadcrumbItem[] => {
     switch (location.pathname) {
@@ -230,9 +234,11 @@ export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <NotificationProvider>
-          <AppContent />
-        </NotificationProvider>
+        <SubscriptionProvider>
+          <NotificationProvider>
+            <AppContent />
+          </NotificationProvider>
+        </SubscriptionProvider>
       </AuthProvider>
     </BrowserRouter>
   );

@@ -11,6 +11,7 @@ import {
   Clock,
   ChevronDown,
   PackageSearch,
+  Package,
 } from "lucide-react";
 import {
   packagesService,
@@ -281,16 +282,21 @@ export function PackagesPage() {
                     <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                       Capacity Limits
                     </div>
-                    <div className="grid grid-cols-2 gap-3 text-center">
-                      <div className="rounded-xl bg-[#FFF4F7] p-2.5 border border-pink-100/60">
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="rounded-xl bg-[#FFF4F7] p-2 border border-pink-100/60">
                         <Users className="size-4 mx-auto text-[#D81B60] mb-0.5" />
                         <div className="text-xs font-bold text-slate-800">{plan.max_staff}</div>
-                        <div className="text-[10px] text-slate-500">Staff Members</div>
+                        <div className="text-[10px] text-slate-500">Staff Limit</div>
                       </div>
-                      <div className="rounded-xl bg-[#FFF4F7] p-2.5 border border-pink-100/60">
+                      <div className="rounded-xl bg-[#FFF4F7] p-2 border border-pink-100/60">
                         <Scissors className="size-4 mx-auto text-[#D81B60] mb-0.5" />
                         <div className="text-xs font-bold text-slate-800">{plan.max_services}</div>
-                        <div className="text-[10px] text-slate-500">Services & Treatments</div>
+                        <div className="text-[10px] text-slate-500">Services</div>
+                      </div>
+                      <div className="rounded-xl bg-[#FFF4F7] p-2 border border-pink-100/60">
+                        <Package className="size-4 mx-auto text-[#D81B60] mb-0.5" />
+                        <div className="text-xs font-bold text-slate-800">{plan.max_products || 25}</div>
+                        <div className="text-[10px] text-slate-500">Products</div>
                       </div>
                     </div>
                   </div>

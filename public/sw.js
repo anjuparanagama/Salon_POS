@@ -4,7 +4,7 @@
  * Architecture: Offline-first App Shell with Stale-While-Revalidate for Assets and Network-First for API
  */
 
-const CACHE_NAME = 'salora-pos-v1.0.1';
+const CACHE_NAME = 'salora-pos-v1.0.2';
 
 // Core Application Shell to pre-cache on install
 const PRECACHE_ASSETS = [

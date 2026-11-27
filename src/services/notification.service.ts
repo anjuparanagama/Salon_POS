@@ -2,75 +2,93 @@ import { apiClient } from "../lib/axios";
 import { API_ENDPOINTS } from "../config/api.config";
 import type { AppNotification, NotificationResponseDto } from "../interface/notification.types";
 
-const LOCAL_STORAGE_KEY = "sribees_notifications_cache";
-const LOCAL_READ_IDS_KEY = "sribees_notifications_read_ids";
+const LOCAL_STORAGE_KEY = "sribees_notifications_cache_v2";
+const LOCAL_READ_IDS_KEY = "sribees_notifications_read_ids_v2";
 
-// Fallback seed notifications if offline or new session
-const DEFAULT_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: "notif-welcome",
-    type: "system",
-    title: "Welcome to Salora POS",
-    message: "Your salon management dashboard is active and ready for business today.",
-    timestamp: new Date().toISOString(),
-    read: false,
-    link: "/dashboard",
-    priority: "low",
-  },
-  {
-    id: "notif-online-booking-demo",
-    type: "booking",
-    title: "Online Booking Received",
-    message: "New booking request from customer on Shared Web portal.",
-    timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
-    read: false,
-    link: "/appointments",
-    priority: "high",
-  },
-  {
-    id: "notif-stock-warning-demo",
-    type: "stock",
-    title: "Low Inventory Alert",
-    message: "Several product SKUs have reached minimum re-order levels.",
-    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-    read: false,
-    link: "/products",
-    priority: "medium",
-  },
-];
+// Clean up any legacy mock caches on script load
+try {
+  localStorage.removeItem("sribees_notifications_cache");
+  localStorage.removeItem("sribees_notifications_read_ids");
+} catch {
+  // ignore
+}
 
 export const notificationService = {
   async getNotifications(): Promise<{ items: AppNotification[]; unreadCount: number }> {
-    const readIds = new Set<string>(
-      JSON.parse(localStorage.getItem(LOCAL_READ_IDS_KEY) || "[]")
-    );
+    let readIds = new Set<string>();
+    try {
+      readIds = new Set<string>(
+        JSON.parse(localStorage.getItem(LOCAL_READ_IDS_KEY) || "[]")
+      );
+    } catch {
+      readIds = new Set<string>();
+    }
 
     try {
       const response = await apiClient.get<NotificationResponseDto>(
         API_ENDPOINTS.NOTIFICATIONS.BASE
       );
-      if (response.data && Array.isArray(response.data.items) && response.data.items.length > 0) {
-        const syncedItems = response.data.items.map((item) => ({
+      if (response.data && Array.isArray(response.data.items)) {
+        // Filter out any legacy dummy/demo records that might come from older migration seeds
+        const realItems = response.data.items.filter((item) => {
+          const id = (item.id || "").toLowerCase();
+          const message = (item.message || "").toLowerCase();
+          const isDummy =
+            id.includes("demo") ||
+            id.includes("welcome") ||
+            message.includes("nimal perera") ||
+            message.includes("chloe martin") ||
+            message.includes("mia johnson") ||
+            message.includes("demo appointment");
+          return !isDummy;
+        });
+
+        const syncedItems = realItems.map((item) => ({
           ...item,
           read: item.read || readIds.has(item.id),
         }));
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(syncedItems));
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(syncedItems));
+        } catch {
+          // ignore
+        }
         const unreadCount = syncedItems.filter((n) => !n.read).length;
         return { items: syncedItems, unreadCount };
       }
     } catch {
-      // Backend offline or error -> fallback to cached or default
+      // Backend offline or error -> fallback to cached actual notifications
     }
 
-    // Fallback to local storage or defaults
-    const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
-    const items: AppNotification[] = cached ? JSON.parse(cached) : DEFAULT_NOTIFICATIONS;
-    const finalItems = items.map((item) => ({
-      ...item,
-      read: item.read || readIds.has(item.id),
-    }));
-    const unreadCount = finalItems.filter((n) => !n.read).length;
-    return { items: finalItems, unreadCount };
+    // Only fallback to previously received real cached notifications, never dummy data
+    try {
+      const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (cached) {
+        const items: AppNotification[] = JSON.parse(cached);
+        if (Array.isArray(items)) {
+          const realItems = items.filter((item) => {
+            const id = (item.id || "").toLowerCase();
+            const message = (item.message || "").toLowerCase();
+            return (
+              !id.includes("demo") &&
+              !id.includes("welcome") &&
+              !message.includes("nimal perera") &&
+              !message.includes("chloe martin") &&
+              !message.includes("mia johnson")
+            );
+          });
+          const finalItems = realItems.map((item) => ({
+            ...item,
+            read: item.read || readIds.has(item.id),
+          }));
+          const unreadCount = finalItems.filter((n) => !n.read).length;
+          return { items: finalItems, unreadCount };
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    return { items: [], unreadCount: 0 };
   },
 
   async markAsRead(id: string): Promise<void> {

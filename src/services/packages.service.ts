@@ -12,6 +12,7 @@ export interface PricingPlan {
   max_branches: number;
   max_staff: number;
   max_services: number;
+  max_products?: number;
   features: string[];
   is_active: boolean;
   is_popular: boolean;

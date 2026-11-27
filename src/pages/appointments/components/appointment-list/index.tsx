@@ -184,11 +184,11 @@ export function AppointmentList({
                 )}
               </div>
 
-              {/* Body: Client & Service Details */}
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1 min-w-0 flex-1">
+              {/* Row 2: Client & Price */}
+              {(showClient || showPrice) && (
+                <div className="flex items-center justify-between gap-3">
                   {showClient && (
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
                       <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-[11px] font-bold text-primary">
                         {clientDisplayName.charAt(0).toUpperCase()}
                       </div>
@@ -202,83 +202,89 @@ export function AppointmentList({
                     </div>
                   )}
 
-                  {showService && (
-                    <div className="text-xs font-medium text-slate-800 pt-0.5 truncate">
-                      {serviceDisplayName}
-                    </div>
-                  )}
-
-                  {showSpecialist && (
-                    <div className="flex items-center gap-1 text-[11px] text-slate-500 truncate">
-                      <User className="size-3 text-slate-400 shrink-0" />
-                      <span>{staffDisplayName}</span>
+                  {showPrice && (
+                    <div className="text-right shrink-0">
+                      <span className="text-xs font-bold text-slate-900 font-mono">
+                        {formatPrice(apt.price ?? 0)}
+                      </span>
                     </div>
                   )}
                 </div>
+              )}
 
-                {showPrice && (
-                  <div className="text-right shrink-0">
-                    <span className="text-xs font-bold text-slate-900 font-mono">
-                      {formatPrice(apt.price ?? 0)}
-                    </span>
+              {/* Row 3: Service, Specialist & Action Buttons in a Single Row */}
+              {(showService || showSpecialist || showActions) && (
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                  <div className="min-w-0 flex-1">
+                    {showService && (
+                      <div className="text-xs font-semibold text-slate-800 truncate">
+                        {serviceDisplayName}
+                      </div>
+                    )}
+
+                    {showSpecialist && (
+                      <div className="flex items-center gap-1 text-[11px] text-slate-500 truncate mt-0.5">
+                        <User className="size-3 text-slate-400 shrink-0" />
+                        <span className="truncate">{staffDisplayName}</span>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
 
-              {/* Actions Footer */}
-              {showActions && (
-                <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
-                  {apt.status === "pending" && (
-                    <Button
-                      type="button"
-                      onClick={() => onApprove ? onApprove(apt.id) : onStatusChange(apt.id, "confirmed")}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700"
-                    >
-                      <Check className="size-3" />
-                      <span>Approve</span>
-                    </Button>
-                  )}
+                  {showActions && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {apt.status === "pending" && (
+                        <Button
+                          type="button"
+                          onClick={() => onApprove ? onApprove(apt.id) : onStatusChange(apt.id, "confirmed")}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 active:scale-95 transition"
+                        >
+                          <Check className="size-3" />
+                          <span>Approve</span>
+                        </Button>
+                      )}
 
-                  {(apt.status === "confirmed" || apt.status === "in_progress") && !apt.hasInvoice && (
-                    <Button
-                      type="button"
-                      onClick={() => onCheckout?.(apt)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-primary-dark"
-                    >
-                      <CreditCard className="size-3" />
-                      <span>Checkout</span>
-                    </Button>
-                  )}
+                      {(apt.status === "confirmed" || apt.status === "in_progress") && !apt.hasInvoice && (
+                        <Button
+                          type="button"
+                          onClick={() => onCheckout?.(apt)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-xs font-semibold text-white shadow-2xs hover:bg-primary-dark active:scale-95 transition"
+                        >
+                          <CreditCard className="size-3" />
+                          <span>Checkout</span>
+                        </Button>
+                      )}
 
-                  {(apt.status === "completed" || apt.hasInvoice) && (
-                    <Button
-                      type="button"
-                      onClick={() => onPrintInvoice?.(apt)}
-                      title={apt.invoiceNumber ? `Print / Share Bill (${apt.invoiceNumber})` : "Print / Share Bill"}
-                      className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
-                    >
-                      <Printer className="size-4" />
-                    </Button>
-                  )}
+                      {(apt.status === "completed" || apt.hasInvoice) && (
+                        <Button
+                          type="button"
+                          onClick={() => onPrintInvoice?.(apt)}
+                          title={apt.invoiceNumber ? `Print / Share Bill (${apt.invoiceNumber})` : "Print / Share Bill"}
+                          className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+                        >
+                          <Printer className="size-3.5" />
+                        </Button>
+                      )}
 
-                  <Button
-                    type="button"
-                    onClick={() => onView?.(apt)}
-                    title="View Appointment"
-                    className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100"
-                  >
-                    <Eye className="size-4" />
-                  </Button>
+                      <Button
+                        type="button"
+                        onClick={() => onView?.(apt)}
+                        title="View Appointment"
+                        className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100"
+                      >
+                        <Eye className="size-3.5" />
+                      </Button>
 
-                  {apt.status !== "completed" && !apt.hasInvoice && (
-                    <Button
-                      type="button"
-                      onClick={() => onEdit?.(apt)}
-                      title="Edit Appointment"
-                      className="rounded-lg border border-primary/20 bg-primary/5 p-1.5 text-primary hover:bg-primary/10"
-                    >
-                      <Pencil className="size-4" />
-                    </Button>
+                      {apt.status !== "completed" && !apt.hasInvoice && (
+                        <Button
+                          type="button"
+                          onClick={() => onEdit?.(apt)}
+                          title="Edit Appointment"
+                          className="rounded-lg border border-primary/20 bg-primary/5 p-1.5 text-primary hover:bg-primary/10"
+                        >
+                          <Pencil className="size-3.5" />
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
               )}
