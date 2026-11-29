@@ -1,12 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { Loader2, ArrowLeft, AlertCircle, RefreshCw, Sparkles, Mail, Phone } from "lucide-react";
+import { Loader2, ArrowLeft, AlertCircle, RefreshCw, Mail, Phone } from "lucide-react";
 import { Button } from "../../../components/button";
 import { Input } from "../../../components/input";
 
 interface Step2OtpVerificationProps {
   maskedEmail: string;
   maskedPhone: string;
-  devOtp?: string;
   isLoading: boolean;
   errorMessage?: string;
   onVerify: (otp: string) => void;
@@ -18,7 +17,6 @@ interface Step2OtpVerificationProps {
 export function Step2OtpVerification({
   maskedEmail,
   maskedPhone,
-  devOtp,
   isLoading,
   errorMessage,
   onVerify,
@@ -97,13 +95,6 @@ export function Step2OtpVerification({
     }
   };
 
-  const handleAutofillDevOtp = () => {
-    if (!devOtp) return;
-    const otpArray = devOtp.split("").slice(0, 6);
-    setDigits(otpArray);
-    inputRefs.current[5]?.focus();
-  };
-
   return (
     <div className="w-full">
       {/* Title & Subtitle */}
@@ -127,25 +118,6 @@ export function Step2OtpVerification({
           <span>Phone: <strong className="text-slate-900">{maskedPhone || "your phone"}</strong></span>
         </div>
       </div>
-
-      {/* Dev OTP Helper Banner */}
-      {devOtp && (
-        <div className="mb-4 flex items-center justify-between rounded-lg border border-pink-200 bg-pink-50/90 px-3 py-2 text-xs text-pink-900">
-          <div className="flex items-center gap-1.5">
-            <Sparkles className="size-3.5 text-primary shrink-0" />
-            <span>
-              Code: <strong className="font-mono text-xs tracking-wider text-primary">{devOtp}</strong>
-            </span>
-          </div>
-          <Button
-            type="button"
-            onClick={handleAutofillDevOtp}
-            className="rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-primary border border-primary/20 hover:bg-primary hover:text-white transition cursor-pointer"
-          >
-            Auto-fill
-          </Button>
-        </div>
-      )}
 
       {/* Global Error Banner */}
       {errorMessage && (

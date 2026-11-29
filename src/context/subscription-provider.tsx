@@ -71,7 +71,9 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
   const hasFeature = useCallback(
     (keyword: string): boolean => {
-      if (!activePlan || !activePlan.features || activePlan.features.length === 0) return true; // Fail-open gracefully
+      if (!activePlan || !activePlan.features || activePlan.features.length === 0) {
+        return false;
+      }
       const needle = keyword.trim().toLowerCase();
       return activePlan.features.some((f) => f.toLowerCase().includes(needle));
     },

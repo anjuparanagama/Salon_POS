@@ -45,7 +45,6 @@ export interface RegisterInitiateApiResponse {
   masked_phone: string;
   expires_in: number;
   cooldown_seconds: number;
-  dev_otp?: string;
   message: string;
 }
 
@@ -72,7 +71,6 @@ export interface ResendOtpApiResponse {
   session_id: string;
   expires_in: number;
   cooldown_seconds: number;
-  dev_otp?: string;
   message: string;
 }
 

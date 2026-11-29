@@ -4,7 +4,7 @@
  * Architecture: Offline-first App Shell with Stale-While-Revalidate for Assets and Network-First for API
  */
 
-const CACHE_NAME = 'salora-pos-v1.0.2';
+const CACHE_NAME = 'salora-pos-v1.0.3';
 
 // Core Application Shell to pre-cache on install
 const PRECACHE_ASSETS = [
@@ -86,21 +86,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 4. API Requests (/api/v1/...)
-  // Strategy: Network-First with cache fallback
+  // Never cache authenticated or dynamic API responses to prevent stale or cross-user PII leaks
   if (url.pathname.startsWith('/api/')) {
-    event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return networkResponse;
-        })
-        .catch(() => {
-          return caches.match(request);
-        })
-    );
     return;
   }
 

@@ -131,7 +131,6 @@ export interface ForgotPasswordInitiateResult {
   masked_phone?: string | null;
   expires_in: number;
   cooldown_seconds: number;
-  dev_otp?: string | null;
   message: string;
 }
 
@@ -158,7 +157,6 @@ export interface ForgotPasswordResendOtpResult {
   session_id: string;
   expires_in: number;
   cooldown_seconds: number;
-  dev_otp?: string | null;
   message: string;
 }
 

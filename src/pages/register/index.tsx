@@ -40,7 +40,6 @@ export function Register() {
   const [sessionId, setSessionId] = useState("");
   const [maskedEmail, setMaskedEmail] = useState("");
   const [maskedPhone, setMaskedPhone] = useState("");
-  const [devOtp, setDevOtp] = useState<string | undefined>(undefined);
   const [verificationToken, setVerificationToken] = useState("");
   const [cooldownSeconds, setCooldownSeconds] = useState(60);
 
@@ -84,7 +83,6 @@ export function Register() {
       setSessionId(response.session_id);
       setMaskedEmail(response.masked_email);
       setMaskedPhone(response.masked_phone);
-      setDevOtp(response.dev_otp);
       setCooldownSeconds(response.cooldown_seconds || 60);
 
       // Pre-fill salon contact details with owner details if empty
@@ -151,7 +149,6 @@ export function Register() {
       });
 
       setSessionId(response.session_id);
-      setDevOtp(response.dev_otp);
       setCooldownSeconds(response.cooldown_seconds || 60);
     } catch (err: unknown) {
       if (err && typeof err === "object" && "response" in err) {
@@ -276,7 +273,6 @@ export function Register() {
               <Step2OtpVerification
                 maskedEmail={maskedEmail}
                 maskedPhone={maskedPhone}
-                devOtp={devOtp}
                 isLoading={isLoading}
                 errorMessage={errorMessage}
                 onVerify={handleVerifyOtp}

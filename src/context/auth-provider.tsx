@@ -51,21 +51,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(null);
     localStorage.removeItem(AUTH_STORAGE_KEY);
     localStorage.removeItem(TOKEN_STORAGE_KEY);
+    localStorage.removeItem("salora_active_subscription");
     sessionStorage.removeItem(AUTH_STORAGE_KEY);
     sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    if ("caches" in window) {
+      caches.keys().then((names) => {
+        names.forEach((name) => caches.delete(name));
+      });
+    }
   };
 
   const hasPermission = (perm: string): boolean => {
     if (!user) return false;
-    const roleLower = (user.role || "").toLowerCase();
-    // Admin, owner, salon manager, superuser have full permissions
-    if (
-      roleLower.includes("admin") ||
-      roleLower.includes("owner") ||
-      roleLower.includes("superuser") ||
-      roleLower.includes("salon_manager") ||
-      roleLower.includes("salon manager")
-    ) {
+    const roleLower = (user.role || "").trim().toLowerCase();
+    const ADMIN_ROLES = new Set([
+      "admin",
+      "owner",
+      "salon_admin",
+      "salon admin",
+      "salon_manager",
+      "salon manager",
+      "superuser",
+    ]);
+    if (ADMIN_ROLES.has(roleLower)) {
       return true;
     }
     if (!user.permissions) return false;

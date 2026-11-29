@@ -37,7 +37,6 @@ function ForgotPasswordDialog({
   const [sessionId, setSessionId] = useState("");
   const [maskedEmail, setMaskedEmail] = useState("");
   const [otp, setOtp] = useState("");
-  const [devOtp, setDevOtp] = useState<string | null>(null);
   const [verificationToken, setVerificationToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -73,7 +72,6 @@ function ForgotPasswordDialog({
       const res = await authService.forgotPasswordInitiate({ email: cleanEmail });
       setSessionId(res.session_id);
       setMaskedEmail(res.masked_email);
-      setDevOtp(res.dev_otp || null);
       setCooldown(res.cooldown_seconds || 30);
       setStep("verify");
     } catch (err: unknown) {
@@ -145,7 +143,6 @@ function ForgotPasswordDialog({
         email: email.trim(),
       });
       setSessionId(res.session_id);
-      setDevOtp(res.dev_otp || null);
       setCooldown(res.cooldown_seconds || 30);
       setOtp("");
     } catch (err: unknown) {
@@ -307,19 +304,6 @@ function ForgotPasswordDialog({
           </div>
 
           {/* Dev OTP Helper Banner in DEV mode */}
-          {devOtp && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-2.5 text-xs text-emerald-800 flex items-center justify-between">
-              <span>Dev Quick OTP: <strong className="font-mono tracking-wider font-bold">{devOtp}</strong></span>
-              <Button
-                type="button"
-                onClick={() => setOtp(devOtp)}
-                className="text-xs underline text-emerald-700 hover:text-emerald-900 font-semibold cursor-pointer"
-              >
-                Auto-fill
-              </Button>
-            </div>
-          )}
-
           <div>
             <Input
               id="forgot-otp-input"
