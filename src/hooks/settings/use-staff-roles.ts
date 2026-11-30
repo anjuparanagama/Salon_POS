@@ -5,7 +5,6 @@ import type { RolePermissions, StaffSettingsState } from "../../pages/settings/t
 import {
   defaultPermissions,
   DEFAULT_ROLES_META,
-  FALLBACK_ROLES,
 } from "../../constants/staff-settings.constants";
 import type {
   ComputedRole,
@@ -42,20 +41,22 @@ export function useStaffRoles({ setFormData }: UseStaffRolesProps) {
     setIsLoadingRoles(true);
     try {
       const data = await staffService.getRoles();
-      if (Array.isArray(data) && data.length > 0) {
+      if (Array.isArray(data)) {
         setDbRoles(data);
-        setFormData((prev) => {
-          const nextPerms = { ...prev.rolesPermissions };
-          data.forEach((r) => {
-            if (r.permissions && typeof r.permissions === "object") {
-              nextPerms[r.value] = {
-                ...(defaultPermissions[r.value as keyof typeof defaultPermissions] || defaultPermissions.stylist),
-                ...(r.permissions as unknown as RolePermissions),
-              };
-            }
+        if (data.length > 0) {
+          setFormData((prev) => {
+            const nextPerms = { ...prev.rolesPermissions };
+            data.forEach((r) => {
+              if (r.permissions && typeof r.permissions === "object") {
+                nextPerms[r.value] = {
+                  ...(defaultPermissions[r.value as keyof typeof defaultPermissions] || defaultPermissions.stylist),
+                  ...(r.permissions as unknown as RolePermissions),
+                };
+              }
+            });
+            return { ...prev, rolesPermissions: nextPerms };
           });
-          return { ...prev, rolesPermissions: nextPerms };
-        });
+        }
       }
     } catch (err) {
       console.error("Failed to load staff roles:", err);
@@ -87,14 +88,7 @@ export function useStaffRoles({ setFormData }: UseStaffRolesProps) {
         };
       });
     }
-    return FALLBACK_ROLES.map((r, index) => ({
-      ...r,
-      dbId: undefined,
-      roleCode: `ROL-${String(index + 1).padStart(2, "0")}`,
-      isCustom: false,
-      active: true,
-      staffCount: 0,
-    }));
+    return [];
   }, [dbRoles]);
 
   const filteredAndSortedRoles = useMemo(() => {

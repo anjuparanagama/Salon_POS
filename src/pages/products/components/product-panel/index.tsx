@@ -319,44 +319,45 @@ function ProductForm({
           className="bg-white px-3 py-2 text-xs focus:border-primary focus:ring-1 focus:ring-primary"
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Input
-            type="text"
-            required
-            label={
-              <div className="flex items-center justify-between w-full">
-                <span className="font-medium text-slate-700">
-                  SKU / Product Code <span className="text-rose-500">*</span>
-                </span>
-                <Button
-                  type="button"
-                  onClick={generateSku}
-                  className="flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer"
-                >
-                  <Sparkles className="size-3" />
-                  Generate
-                </Button>
-              </div>
-            }
-            labelClassName="w-full"
-            placeholder="e.g. SHP-ARG-01"
-            value={formData.sku}
-            onChange={(e) =>
-              setFormData({ ...formData, sku: e.target.value })
-            }
-            className="font-mono bg-white px-3 py-2 text-xs focus:border-primary focus:ring-1 focus:ring-primary"
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+          <div className="flex flex-col">
+            <div className="mb-1.5 flex min-h-[20px] items-center justify-between gap-2">
+              <label className="text-xs font-medium text-slate-700">
+                SKU / Product Code <span className="text-rose-500">*</span>
+              </label>
+              <Button
+                type="button"
+                onClick={generateSku}
+                className="flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer"
+              >
+                <Sparkles className="size-3" />
+                Generate
+              </Button>
+            </div>
+            <Input
+              type="text"
+              required
+              placeholder="e.g. SHP-ARG-01"
+              value={formData.sku}
+              onChange={(e) =>
+                setFormData({ ...formData, sku: e.target.value })
+              }
+              className="h-[36px] font-mono bg-white px-3 py-2 text-xs focus:border-primary focus:ring-1 focus:ring-primary"
+            />
+          </div>
 
-          <div>
-            <label className="block mb-1 font-medium text-slate-700">
-              Category <span className="text-rose-500">*</span>
-            </label>
+          <div className="flex flex-col">
+            <div className="mb-1.5 flex min-h-[20px] items-center">
+              <label className="text-xs font-medium text-slate-700">
+                Category <span className="text-rose-500">*</span>
+              </label>
+            </div>
             <select
               value={formData.category}
               onChange={(e) =>
                 setFormData({ ...formData, category: e.target.value })
               }
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+              className="h-[36px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
               {categoriesList.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -606,9 +607,9 @@ function ProductForm({
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block mb-1 font-medium text-slate-700">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+          <div className="flex flex-col">
+            <label className="block mb-1.5 text-xs font-medium text-slate-700">
               {isEditing ? "Stock Quantity" : "Initial Stock Quantity"}{" "}
               <span className="text-rose-500">*</span>
             </label>
@@ -620,7 +621,8 @@ function ProductForm({
                 placeholder="0"
                 value={stockInput}
                 onChange={handleStockChange}
-                className="bg-white px-3 py-2 text-xs focus:border-primary focus:ring-1 focus:ring-primary"
+                wrapperClassName="flex-1"
+                className="h-[36px] bg-white px-3 py-2 text-xs focus:border-primary focus:ring-1 focus:ring-primary"
               />
               {isEditing && (
                 <div className="flex items-center gap-1 shrink-0">
@@ -663,25 +665,30 @@ function ProductForm({
                 </div>
               )}
             </div>
-            <span className="text-[10px] text-slate-400 mt-0.5 block">
+            <span className="text-[10px] text-slate-400 mt-1 block">
               {isEditing
                 ? "Enter new total or use quick + buttons to add incoming stock"
                 : "Available items in salon storage"}
             </span>
           </div>
 
-          <Input
-            type="text"
-            inputMode="numeric"
-            required
-            label={<>Low Stock Alert Level <span className="text-rose-500">*</span></>}
-            labelClassName="block mb-0 font-medium text-slate-700"
-            placeholder="5"
-            value={lowStockInput}
-            onChange={handleLowStockChange}
-            helperText="Triggers warning when stock drops to or below this"
-            className="bg-white px-3 py-2 text-xs focus:border-primary focus:ring-1 focus:ring-primary"
-          />
+          <div className="flex flex-col">
+            <label className="block mb-1.5 text-xs font-medium text-slate-700">
+              Low Stock Alert Level <span className="text-rose-500">*</span>
+            </label>
+            <Input
+              type="text"
+              inputMode="numeric"
+              required
+              placeholder="5"
+              value={lowStockInput}
+              onChange={handleLowStockChange}
+              className="h-[36px] bg-white px-3 py-2 text-xs focus:border-primary focus:ring-1 focus:ring-primary"
+            />
+            <span className="text-[10px] text-slate-400 mt-1 block">
+              Triggers warning when stock drops to or below this
+            </span>
+          </div>
         </div>
       </div>
 

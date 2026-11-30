@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, ExternalLink } from "lucide-react";
+import { useNavigate } from "react-router";
+import { ArrowRight, Check, Copy, ExternalLink, Lock, Sparkles } from "lucide-react";
 import Modal from "../../../../components/modal";
 import type { ShareServicesModalProps } from "../../../../interface/service.types";
 import { Button } from "../../../../components/button";
 import { SHARE_WEB_URL } from "../../../../config/api.config";
 import { sharedWebService } from "../../../../services/shared-web.service";
+import { useSubscription } from "../../../../context/use-subscription";
 
 const DEFAULT_SLUG = "sribees";
 
@@ -26,11 +28,15 @@ export function ShareServicesModal({
   onClose,
   shareUrl,
 }: ShareServicesModalProps) {
+  const navigate = useNavigate();
+  const { hasFeature, activePlan } = useSubscription();
+  const isFeatureLocked =
+    !hasFeature("share service catalog") && !hasFeature("shared web");
   const [copied, setCopied] = useState(false);
   const [slug, setSlug] = useState<string>(getCachedSlug);
 
   useEffect(() => {
-    if (!isOpen || shareUrl) return;
+    if (!isOpen || shareUrl || isFeatureLocked) return;
     let mounted = true;
     sharedWebService
       .getSharedWebSettings()
@@ -87,6 +93,47 @@ export function ShareServicesModal({
       title="Share Service Catalog"
       size="sm"
     >
+      {isFeatureLocked ? (
+        <div className="flex flex-col items-center justify-center py-4 px-2 text-center space-y-4">
+          <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#D81B60] to-pink-400 text-white shadow-lg shadow-pink-500/25">
+            <Lock className="size-7" />
+          </div>
+          <div className="space-y-1.5 max-w-xs">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-100/70 border border-pink-200 text-[#D81B60] text-[11px] font-bold">
+              <Sparkles className="size-3" />
+              <span>Feature Locked</span>
+            </div>
+            <h3 className="text-base font-extrabold text-slate-900">
+              Share Service Catalog Not Included
+            </h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Sharing your public service catalog link is not enabled on your current plan (
+              <span className="font-semibold text-primary">{activePlan?.name || "Starter"}</span>
+              ). Upgrade your package to unlock public catalog sharing.
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5 pt-1">
+            <Button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate("/packages");
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D81B60] to-[#E91E63] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-pink-500/25 hover:opacity-95 transition cursor-pointer"
+            >
+              <span>Upgrade Package</span>
+              <ArrowRight className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+            >
+              Close
+            </Button>
+          </div>
+        </div>
+      ) : (
       <div className="flex flex-col py-1">
         {/* Header statement */}
         <p className="text-xs sm:text-sm font-bold text-primary tracking-tight">
@@ -177,6 +224,7 @@ export function ShareServicesModal({
           </div>
         </div>
       </div>
+      )}
     </Modal>
   );
 }
