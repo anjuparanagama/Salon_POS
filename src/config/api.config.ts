@@ -9,8 +9,21 @@ export const API_BASE_URL =
     ? ""
     : rawBaseUrl.replace(/\/+$/, "");
 
-// Public customer-facing web client URL (salora-web / Share_web)
-export const PUBLIC_WEB_URL = import.meta.env.VITE_PUBLIC_WEB_URL;
+// Share_web URL (customer-facing salon catalog & online booking site)
+export const SHARE_WEB_URL = (
+  import.meta.env.VITE_SHARE_WEB_URL ||
+  import.meta.env.VITE_PUBLIC_WEB_URL ||
+  ""
+).replace(/\/+$/, "");
+
+// Salora Web URL (Salora landing & marketing website)
+export const SALORA_WEB_URL = (
+  import.meta.env.VITE_SALORA_WEB_URL ||
+  "https://salora.lk"
+).replace(/\/+$/, "");
+
+// Backward-compatible alias for Share_web consumers
+export const PUBLIC_WEB_URL = SHARE_WEB_URL;
 
 export const API_ENDPOINTS = {
   AUTH: {
