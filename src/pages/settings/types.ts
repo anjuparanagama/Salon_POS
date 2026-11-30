@@ -81,6 +81,9 @@ export interface LayoutSettingsState {
 }
 
 export interface NotificationSettingsState {
+  inAppAppointments: boolean;
+  inAppLowStock: boolean;
+  inAppPayments: boolean;
   enableSmsReminders: boolean;
   smsAdvanceHours: number;
   enableBookingConfirmationSms: boolean;

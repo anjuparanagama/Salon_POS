@@ -1,9 +1,63 @@
 import { apiClient } from "../lib/axios";
 import { API_ENDPOINTS } from "../config/api.config";
 import type { AppNotification, NotificationResponseDto } from "../interface/notification.types";
+import type { NotificationSettingsState } from "../pages/settings/types";
 
 const LOCAL_STORAGE_KEY = "sribees_notifications_cache_v2";
 const LOCAL_READ_IDS_KEY = "sribees_notifications_read_ids_v2";
+const LOCAL_PREFS_KEY = "sribees_notification_settings";
+
+export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationSettingsState = {
+  inAppAppointments: true,
+  inAppLowStock: true,
+  inAppPayments: true,
+  enableSmsReminders: true,
+  smsAdvanceHours: 2,
+  enableBookingConfirmationSms: true,
+  enableWhatsAppNotifications: true,
+  enableLowStockEmail: true,
+  managerNotificationEmail: "",
+};
+
+interface NotificationPreferencesApiDto {
+  in_app_appointments: boolean;
+  in_app_low_stock: boolean;
+  in_app_payments: boolean;
+  enable_booking_confirmation_sms: boolean;
+  enable_sms_reminders: boolean;
+  sms_advance_hours: number;
+  enable_whatsapp_notifications: boolean;
+  enable_low_stock_email: boolean;
+  manager_notification_email: string;
+}
+
+function mapPrefsFromApi(dto: NotificationPreferencesApiDto): NotificationSettingsState {
+  return {
+    inAppAppointments: dto.in_app_appointments ?? true,
+    inAppLowStock: dto.in_app_low_stock ?? true,
+    inAppPayments: dto.in_app_payments ?? true,
+    enableBookingConfirmationSms: dto.enable_booking_confirmation_sms ?? true,
+    enableSmsReminders: dto.enable_sms_reminders ?? true,
+    smsAdvanceHours: dto.sms_advance_hours ?? 2,
+    enableWhatsAppNotifications: dto.enable_whatsapp_notifications ?? true,
+    enableLowStockEmail: dto.enable_low_stock_email ?? true,
+    managerNotificationEmail: dto.manager_notification_email ?? "",
+  };
+}
+
+function mapPrefsToApi(state: NotificationSettingsState): NotificationPreferencesApiDto {
+  return {
+    in_app_appointments: state.inAppAppointments,
+    in_app_low_stock: state.inAppLowStock,
+    in_app_payments: state.inAppPayments,
+    enable_booking_confirmation_sms: state.enableBookingConfirmationSms,
+    enable_sms_reminders: state.enableSmsReminders,
+    sms_advance_hours: state.smsAdvanceHours,
+    enable_whatsapp_notifications: state.enableWhatsAppNotifications,
+    enable_low_stock_email: state.enableLowStockEmail,
+    manager_notification_email: state.managerNotificationEmail,
+  };
+}
 
 // Clean up any legacy mock caches on script load
 try {
@@ -182,5 +236,59 @@ export const notificationService = {
     } catch {
       // ignore
     }
+  },
+
+  async getPreferences(): Promise<NotificationSettingsState> {
+    try {
+      const res = await apiClient.get<NotificationPreferencesApiDto>(
+        API_ENDPOINTS.NOTIFICATIONS.PREFERENCES
+      );
+      const mapped = mapPrefsFromApi(res.data);
+      try {
+        localStorage.setItem(LOCAL_PREFS_KEY, JSON.stringify(mapped));
+      } catch {
+        // ignore
+      }
+      return mapped;
+    } catch {
+      try {
+        const cached = localStorage.getItem(LOCAL_PREFS_KEY);
+        if (cached) {
+          return { ...DEFAULT_NOTIFICATION_PREFERENCES, ...JSON.parse(cached) };
+        }
+      } catch {
+        // ignore
+      }
+      return DEFAULT_NOTIFICATION_PREFERENCES;
+    }
+  },
+
+  async updatePreferences(
+    payload: NotificationSettingsState
+  ): Promise<NotificationSettingsState> {
+    const res = await apiClient.put<NotificationPreferencesApiDto>(
+      API_ENDPOINTS.NOTIFICATIONS.PREFERENCES,
+      mapPrefsToApi(payload)
+    );
+    const mapped = mapPrefsFromApi(res.data);
+    try {
+      localStorage.setItem(LOCAL_PREFS_KEY, JSON.stringify(mapped));
+    } catch {
+      // ignore
+    }
+    return mapped;
+  },
+
+  async resetPreferences(): Promise<NotificationSettingsState> {
+    const res = await apiClient.post<NotificationPreferencesApiDto>(
+      API_ENDPOINTS.NOTIFICATIONS.RESET_PREFERENCES
+    );
+    const mapped = mapPrefsFromApi(res.data);
+    try {
+      localStorage.setItem(LOCAL_PREFS_KEY, JSON.stringify(mapped));
+    } catch {
+      // ignore
+    }
+    return mapped;
   },
 };

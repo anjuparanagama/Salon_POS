@@ -142,6 +142,8 @@ export const API_ENDPOINTS = {
   },
   NOTIFICATIONS: {
     BASE: "/api/v1/salon/notifications",
+    PREFERENCES: "/api/v1/salon/notifications/preferences",
+    RESET_PREFERENCES: "/api/v1/salon/notifications/preferences/reset",
     READ_ALL: "/api/v1/salon/notifications/read-all",
     READ_BY_ID: (id: string) => `/api/v1/salon/notifications/${id}/read`,
     DELETE_BY_ID: (id: string) => `/api/v1/salon/notifications/${id}`,
