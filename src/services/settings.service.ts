@@ -1,5 +1,10 @@
 import { apiClient } from "../lib/axios";
 import { API_ENDPOINTS } from "../config/api.config";
+import {
+  getStoredLayoutSettings,
+  saveStoredLayoutSettings,
+} from "../helpers/layout-settings.helper";
+import type { InvoiceTemplateId, LayoutSettingsState } from "../pages/settings/types";
 import type {
   GeneralSettingsApiResponse,
   GeneralSettingsState,
@@ -131,5 +136,52 @@ export const settingsService = {
 
   async deleteSalonLogo(): Promise<void> {
     await apiClient.delete(API_ENDPOINTS.SETTINGS.LOGO);
+  },
+
+  async getLayoutSettings(): Promise<LayoutSettingsState> {
+    try {
+      const res = await apiClient.get<{
+        selected_invoice_template: string;
+        compact_density: boolean;
+        show_logo_on_receipt: boolean;
+        show_specialist_on_receipt: boolean;
+        show_appointment_duration: boolean;
+        receipt_header: string;
+        receipt_footer: string;
+      }>(API_ENDPOINTS.SETTINGS.LAYOUT);
+      const mapped: LayoutSettingsState = {
+        selectedInvoiceTemplate: (res.data.selected_invoice_template || "modern") as InvoiceTemplateId,
+        compactDensity: Boolean(res.data.compact_density),
+        showLogoOnReceipt: res.data.show_logo_on_receipt ?? true,
+        showSpecialistOnReceipt: res.data.show_specialist_on_receipt ?? true,
+        showAppointmentDuration: res.data.show_appointment_duration ?? true,
+        receiptHeader: res.data.receipt_header || "",
+        receiptFooter: res.data.receipt_footer || "",
+      };
+      saveStoredLayoutSettings(mapped);
+      return mapped;
+    } catch {
+      return getStoredLayoutSettings();
+    }
+  },
+
+  async updateLayoutSettings(
+    payload: LayoutSettingsState
+  ): Promise<LayoutSettingsState> {
+    saveStoredLayoutSettings(payload);
+    try {
+      await apiClient.put(API_ENDPOINTS.SETTINGS.LAYOUT, {
+        selected_invoice_template: payload.selectedInvoiceTemplate || "modern",
+        compact_density: Boolean(payload.compactDensity),
+        show_logo_on_receipt: payload.showLogoOnReceipt,
+        show_specialist_on_receipt: payload.showSpecialistOnReceipt,
+        show_appointment_duration: payload.showAppointmentDuration,
+        receipt_header: payload.receiptHeader,
+        receipt_footer: payload.receiptFooter,
+      });
+    } catch (err) {
+      console.warn("Failed syncing layout settings to backend:", err);
+    }
+    return payload;
   },
 };

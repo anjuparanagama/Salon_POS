@@ -103,11 +103,18 @@ export const InvoiceRenderer: React.FC<InvoiceRendererProps> = ({
         {/* Brand & Invoice Meta */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5 border-b border-slate-100 pb-6">
           <div className="flex items-start gap-3.5">
-            {showLogo && (
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-primary to-primary-light text-white shadow-sm shrink-0">
-                <Sparkles className="size-5" />
-              </span>
-            )}
+            {showLogo &&
+              (activeSalon.logoUrl ? (
+                <img
+                  src={activeSalon.logoUrl}
+                  alt={activeSalon.name}
+                  className="size-11 rounded-2xl object-cover border border-slate-100 shadow-sm shrink-0 bg-white"
+                />
+              ) : (
+                <span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-primary to-primary-light text-white shadow-sm shrink-0">
+                  <Sparkles className="size-5" />
+                </span>
+              ))}
             <div>
               <h2 className="text-lg font-bold tracking-tight text-slate-900 leading-tight">
                 {activeSalon.name}

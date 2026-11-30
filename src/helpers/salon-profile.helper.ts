@@ -1,9 +1,25 @@
+import { API_BASE_URL } from "../config/api.config";
+
 export interface SalonProfileInfo {
   name: string;
   address: string;
   phone: string;
   email: string;
   logoUrl?: string | null;
+}
+
+export function resolveSalonLogoUrl(rawUrl?: string | null): string | null {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:")) {
+    return trimmed;
+  }
+  const base = (API_BASE_URL || import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+  if (trimmed.startsWith("/")) {
+    return base ? `${base}${trimmed}` : trimmed;
+  }
+  return trimmed;
 }
 
 /**
@@ -17,8 +33,10 @@ export function getActiveSalonProfile(override?: Partial<SalonProfileInfo> | nul
     let fallbackPhone = override.phone || "";
     let fallbackEmail = override.email || "";
 
+    let fallbackLogoUrl = override.logoUrl ?? null;
+
     // If some fields are blank in override, enrich from saved settings if available
-    if (!fallbackAddress || !fallbackPhone || !fallbackEmail) {
+    if (!fallbackAddress || !fallbackPhone || !fallbackEmail || !fallbackLogoUrl) {
       try {
         const saved = localStorage.getItem("sribees_general_settings");
         if (saved) {
@@ -26,6 +44,7 @@ export function getActiveSalonProfile(override?: Partial<SalonProfileInfo> | nul
           if (!fallbackAddress && parsed.address) fallbackAddress = parsed.address;
           if (!fallbackPhone && parsed.phone) fallbackPhone = parsed.phone;
           if (!fallbackEmail && parsed.email) fallbackEmail = parsed.email;
+          if (!fallbackLogoUrl && parsed.logoUrl) fallbackLogoUrl = parsed.logoUrl;
         }
       } catch {
         // ignore storage errors
@@ -37,7 +56,7 @@ export function getActiveSalonProfile(override?: Partial<SalonProfileInfo> | nul
       address: fallbackAddress,
       phone: fallbackPhone,
       email: fallbackEmail,
-      logoUrl: override.logoUrl,
+      logoUrl: resolveSalonLogoUrl(fallbackLogoUrl),
     };
   }
 
@@ -52,7 +71,7 @@ export function getActiveSalonProfile(override?: Partial<SalonProfileInfo> | nul
           address: parsed.address || "",
           phone: parsed.phone || "",
           email: parsed.email || "",
-          logoUrl: override?.logoUrl,
+          logoUrl: resolveSalonLogoUrl(override?.logoUrl ?? parsed.logoUrl),
         };
       }
     }

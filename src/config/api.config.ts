@@ -143,6 +143,7 @@ export const API_ENDPOINTS = {
   },
   SETTINGS: {
     GENERAL: "/api/v1/salon/settings/general",
+    LAYOUT: "/api/v1/salon/settings/layout",
     RESET_GENERAL: "/api/v1/salon/settings/general/reset",
     LOGO: "/api/v1/salon/settings/logo",
     SHARED_WEB: "/api/v1/salon/settings/shared-web",

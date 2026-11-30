@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Check,
   CheckCircle2,
@@ -16,8 +16,8 @@ import {
   DEFAULT_LAYOUT_SETTINGS,
   INVOICE_TEMPLATES_META,
   getStoredLayoutSettings,
-  saveStoredLayoutSettings,
 } from "../../../../helpers/layout-settings.helper";
+import { settingsService } from "../../../../services/settings.service";
 import Modal from "../../../../components/modal";
 import { Button } from "../../../../components/button";
 import { Input } from "../../../../components/input";
@@ -77,13 +77,23 @@ export function LayoutSettingsView() {
     paymentMethod: "Cash",
   };
 
+  useEffect(() => {
+    let mounted = true;
+    settingsService.getLayoutSettings().then((remote) => {
+      if (mounted) setFormData(remote);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const handleApplyTemplate = (templateId: InvoiceTemplateId) => {
     const updated = {
       ...formData,
       selectedInvoiceTemplate: templateId,
     };
     setFormData(updated);
-    saveStoredLayoutSettings(updated);
+    void settingsService.updateLayoutSettings(updated);
 
     const templateMeta = INVOICE_TEMPLATES_META.find((t) => t.id === templateId);
     setAppliedNotice(`"${templateMeta?.name}" layout applied as active invoice template!`);
@@ -97,14 +107,14 @@ export function LayoutSettingsView() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    saveStoredLayoutSettings(formData);
+    void settingsService.updateLayoutSettings(formData);
     setIsSaved(true);
     setTimeout(() => setIsSaved(false), 2500);
   };
 
   const handleReset = () => {
     setFormData(DEFAULT_LAYOUT_SETTINGS);
-    saveStoredLayoutSettings(DEFAULT_LAYOUT_SETTINGS);
+    void settingsService.updateLayoutSettings(DEFAULT_LAYOUT_SETTINGS);
     setAppliedNotice("Layout settings reset to default Modern Sleek layout.");
     setTimeout(() => setAppliedNotice(null), 3000);
   };
