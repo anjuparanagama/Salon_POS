@@ -156,13 +156,6 @@ function AppointmentInvoiceDialog({
     const grandTotal = invoiceDetails?.total ?? subtotal;
     const client = appointment.clientName || invoiceDetails?.customer?.name || "Valued Customer";
 
-    const pdfReceiptLink = appointment.invoiceId
-      ? checkoutService.getPublicReceiptPdfUrl(
-          appointment.invoiceId,
-          layoutSettings.selectedInvoiceTemplate
-        )
-      : "";
-
     return `✨ *${salonInfo.name} - Official Receipt* ✨
 
 Dear *${client}*,
@@ -176,7 +169,7 @@ ${itemsText}
 💵 *Subtotal:* ${formatPrice(invoiceDetails?.subtotal ?? subtotal)}
 ${invoiceDetails && invoiceDetails.discount > 0 ? `🏷️ *Discount:* -${formatPrice(invoiceDetails.discount)}\n` : ""}💰 *Grand Total:* ${formatPrice(grandTotal)}
 💳 *Payment Status:* ${invoiceData.paymentStatus} (${formatPrice(grandTotal)} paid)
-${pdfReceiptLink ? `\n📄 *View / Download PDF Receipt:*\n${pdfReceiptLink}\n` : ""}
+
 Thank you for choosing ${salonInfo.name}! 💖
 Hotline: ${salonInfo.phone}`;
   };

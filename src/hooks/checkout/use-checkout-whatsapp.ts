@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { checkoutService, type InvoiceDetailResponse } from "../../services/checkout.service";
+import type { InvoiceDetailResponse } from "../../services/checkout.service";
 import { formatPrice } from "../../helpers/price.helper";
 import { getActiveSalonProfile } from "../../helpers/salon-profile.helper";
 
@@ -18,7 +18,6 @@ export function useCheckoutWhatsApp(
       .join("\n");
 
     const salon = getActiveSalonProfile(completedInvoice.salon);
-    const pdfReceiptLink = checkoutService.getPublicReceiptPdfUrl(completedInvoice.id);
 
     return `✨ *${salon.name} - Official Receipt* ✨
 
@@ -39,9 +38,6 @@ ${completedInvoice.discount > 0 ? `🏷️ *Discount:* -${formatPrice(completedI
 💳 *Payment Status:* ${completedInvoice.payment_status.toUpperCase()} (${formatPrice(
       completedInvoice.paid
     )} paid)
-
-📄 *View / Download PDF Receipt:*
-${pdfReceiptLink}
 
 Thank you for choosing ${salon.name}! 💖
 ${salon.phone ? `Hotline: ${salon.phone}` : ""}`.trim();

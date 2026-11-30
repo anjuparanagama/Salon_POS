@@ -314,7 +314,6 @@ export function useAppointmentCheckout({
       .join("\n");
 
     const salon = getActiveSalonProfile(completedInvoice.salon);
-    const pdfReceiptLink = checkoutService.getPublicReceiptPdfUrl(completedInvoice.id);
 
     return `✨ *${salon.name} - Official Receipt* ✨
 
@@ -330,9 +329,6 @@ ${itemsText}
 💵 *Subtotal:* ${formatPrice(completedInvoice.subtotal)}
 ${completedInvoice.discount > 0 ? `🏷️ *Discount:* -${formatPrice(completedInvoice.discount)}\n` : ""}💰 *Grand Total:* ${formatPrice(completedInvoice.total)}
 💳 *Payment Status:* ${completedInvoice.payment_status.toUpperCase()} (${formatPrice(completedInvoice.paid)} paid)
-
-📄 *View / Download PDF Receipt:*
-${pdfReceiptLink}
 
 Thank you for choosing ${salon.name}! 💖
 ${salon.phone ? `Hotline: ${salon.phone}` : ""}`.trim();
