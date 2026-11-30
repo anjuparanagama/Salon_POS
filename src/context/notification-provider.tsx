@@ -63,30 +63,21 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     await notificationService.markAllAsRead(ids);
   }, [notifications]);
 
-  const removeNotification = useCallback((id: string) => {
+  const removeNotification = useCallback(async (id: string) => {
     setNotifications((prev) => {
       const target = prev.find((n) => n.id === id);
       if (target && !target.read) {
         setUnreadCount((c) => Math.max(0, c - 1));
       }
-      const updated = prev.filter((n) => n.id !== id);
-      try {
-        localStorage.setItem("sribees_notifications_cache", JSON.stringify(updated));
-      } catch {
-        // ignore
-      }
-      return updated;
+      return prev.filter((n) => n.id !== id);
     });
+    await notificationService.deleteNotification(id);
   }, []);
 
-  const clearAll = useCallback(() => {
+  const clearAll = useCallback(async () => {
     setNotifications([]);
     setUnreadCount(0);
-    try {
-      localStorage.setItem("sribees_notifications_cache", JSON.stringify([]));
-    } catch {
-      // ignore
-    }
+    await notificationService.clearAll();
   }, []);
 
   return (

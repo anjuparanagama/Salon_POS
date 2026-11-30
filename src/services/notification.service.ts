@@ -132,4 +132,55 @@ export const notificationService = {
       // ignore
     }
   },
+
+  async deleteNotification(id: string): Promise<void> {
+    try {
+      const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (cached) {
+        const items: AppNotification[] = JSON.parse(cached);
+        const updated = items.filter((item) => item.id !== id);
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
+      }
+
+      await apiClient.delete(API_ENDPOINTS.NOTIFICATIONS.DELETE_BY_ID(id)).catch(() => {});
+    } catch {
+      // ignore
+    }
+  },
+
+  async clearAll(): Promise<void> {
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([]));
+      localStorage.removeItem(LOCAL_READ_IDS_KEY);
+      await apiClient.delete(API_ENDPOINTS.NOTIFICATIONS.CLEAR_ALL).catch(() => {});
+    } catch {
+      // ignore
+    }
+  },
+
+  async registerDeviceToken(
+    token: string,
+    platform: "android" | "ios" | "web" = "web",
+    deviceName?: string
+  ): Promise<void> {
+    try {
+      await apiClient.post(API_ENDPOINTS.NOTIFICATIONS.DEVICE_TOKEN, {
+        token,
+        platform,
+        device_name: deviceName,
+      });
+    } catch {
+      // ignore
+    }
+  },
+
+  async unregisterDeviceToken(token: string): Promise<void> {
+    try {
+      await apiClient.delete(API_ENDPOINTS.NOTIFICATIONS.DEVICE_TOKEN, {
+        data: { token },
+      });
+    } catch {
+      // ignore
+    }
+  },
 };
