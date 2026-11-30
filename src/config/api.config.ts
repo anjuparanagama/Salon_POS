@@ -13,7 +13,7 @@ export const API_BASE_URL =
 export const SHARE_WEB_URL = (
   import.meta.env.VITE_SHARE_WEB_URL ||
   import.meta.env.VITE_PUBLIC_WEB_URL ||
-  ""
+  "https://salorashare.netlify.app"
 ).replace(/\/+$/, "");
 
 // Salora Web URL (Salora landing & marketing website)

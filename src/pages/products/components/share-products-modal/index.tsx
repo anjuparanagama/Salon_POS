@@ -1,32 +1,66 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink } from "lucide-react";
 import Modal from "../../../../components/modal";
 import type { ShareProductsModalProps } from "../../../../interface/product.types";
 import { Button } from "../../../../components/button";
-import { PUBLIC_WEB_URL } from "../../../../config/api.config";
+import { SHARE_WEB_URL } from "../../../../config/api.config";
+import { sharedWebService } from "../../../../services/shared-web.service";
 
-const DEFAULT_SLUG = "sribees-salon";
-const DEFAULT_DUMMY_URL = `${PUBLIC_WEB_URL}/products/${DEFAULT_SLUG}`;
+const DEFAULT_SLUG = "sribees";
+
+function getCachedSlug(): string {
+  try {
+    const raw = localStorage.getItem("sribees_shared_web_settings");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.slug) return String(parsed.slug);
+    }
+  } catch {
+    // ignore
+  }
+  return DEFAULT_SLUG;
+}
 
 export function ShareProductsModal({
   isOpen,
   onClose,
-  shareUrl = DEFAULT_DUMMY_URL,
+  shareUrl,
 }: ShareProductsModalProps) {
   const [copied, setCopied] = useState(false);
+  const [slug, setSlug] = useState<string>(getCachedSlug);
 
-  // Uses PUBLIC_WEB_URL configured from .env (VITE_PUBLIC_WEB_URL)
-  const openUrl = shareUrl.startsWith("http")
-    ? shareUrl.replace(/^https?:\/\/[^/]+/, PUBLIC_WEB_URL)
-    : `${PUBLIC_WEB_URL}${shareUrl.startsWith("/") ? "" : "/"}${shareUrl}`;
+  useEffect(() => {
+    if (!isOpen || shareUrl) return;
+    let mounted = true;
+    sharedWebService
+      .getSharedWebSettings()
+      .then((settings) => {
+        if (mounted && settings?.slug) {
+          setSlug(settings.slug);
+        }
+      })
+      .catch(() => {
+        // keep cached/default slug
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [isOpen, shareUrl]);
+
+  const resolvedUrl = shareUrl || `${SHARE_WEB_URL}/products/${slug}`;
+
+  // Uses SHARE_WEB_URL configured from .env (VITE_SHARE_WEB_URL)
+  const openUrl = resolvedUrl.startsWith("http")
+    ? resolvedUrl.replace(/^https?:\/\/[^/]+/, SHARE_WEB_URL)
+    : `${SHARE_WEB_URL}${resolvedUrl.startsWith("/") ? "" : "/"}${resolvedUrl}`;
 
   const handleCopy = async () => {
     try {
       if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
+        await navigator.clipboard.writeText(openUrl);
       } else {
         const textarea = document.createElement("textarea");
-        textarea.value = shareUrl;
+        textarea.value = openUrl;
         document.body.appendChild(textarea);
         textarea.select();
         document.execCommand("copy");
@@ -41,9 +75,9 @@ export function ShareProductsModal({
     }
   };
 
-  const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+  const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(openUrl)}`;
   const whatsappShareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(
-    `Check out our Salon Products Catalog: ${shareUrl}`,
+    `Check out our Salon Products Catalog: ${openUrl}`,
   )}`;
 
   return (
@@ -68,7 +102,7 @@ export function ShareProductsModal({
             title="Click to open salon web catalog"
             className="truncate font-mono text-xs text-primary hover:text-primary-dark underline decoration-dotted underline-offset-2 select-all pl-1 transition flex items-center gap-1 group"
           >
-            <span className="truncate">{shareUrl}</span>
+            <span className="truncate">{openUrl}</span>
             <ExternalLink className="size-3 shrink-0 opacity-70 group-hover:opacity-100 transition-opacity" />
           </a>
 
