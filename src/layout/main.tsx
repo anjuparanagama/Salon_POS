@@ -62,7 +62,7 @@ export function MainLayout({
       {/* Main Content Area: edge-to-edge on mobile, rounded card on desktop */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#FFF4F7] m-0 rounded-none md:mt-2 md:mr-2 md:rounded-tl-[1.125rem] md:rounded-tr-[1.125rem]">
         {showTopHeader && <TopHeader {...topHeaderProps} />}
-        <main className="min-h-0 flex-1 overflow-y-auto px-3.5 pt-2 pb-24 sm:px-6 sm:pt-2.5 sm:pb-6 md:pb-6">
+        <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3.5 pt-2 pb-24 sm:px-6 sm:pt-2.5 sm:pb-6 md:pb-6">
           {children}
         </main>
       </div>
