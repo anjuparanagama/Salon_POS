@@ -17,6 +17,7 @@ import { useAuth } from "../../context/use-auth";
 import type { SidebarItem } from "../../interface/routes.types";
 import { Button } from "../button";
 import { XmasSnowfall, XMAS_THEME_ENABLED } from "../../themes/xmas";
+import { usePlatformConfig } from "../../hooks/use-platform-config";
 
 export type { SidebarItem };
 
@@ -47,6 +48,8 @@ export function Sidebar({
   logoutHref = "/logout",
 }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const platformConfig = usePlatformConfig();
+  const isXmasActive = XMAS_THEME_ENABLED && platformConfig.seasonal_theme === "xmas";
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const [userCarouselIndex, setUserCarouselIndex] = useState<number | null>(
     null,
@@ -494,7 +497,7 @@ export function Sidebar({
         isCollapsed ? "w-20" : "w-[max(13.2857vw,13rem)] bg-[#FFF4F7]",
       ].join(" ")}
     >
-      {XMAS_THEME_ENABLED && <XmasSnowfall density="sidebar" className="z-[5]" />}
+      {isXmasActive && <XmasSnowfall density="sidebar" className="z-[5]" />}
       <nav aria-label="Main navigation" className="flex h-full flex-col">
         <ul
           className={[
