@@ -89,7 +89,9 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
         return hasFeature("pos") || hasFeature("terminal") || hasFeature("checkout");
       }
       if (target.includes("service")) return hasFeature("service");
-      if (target.includes("product")) return hasFeature("product") || hasFeature("inventory");
+      if (target.includes("product") || target.includes("order")) {
+        return hasFeature("product") || hasFeature("inventory");
+      }
       if (target.includes("customer")) return hasFeature("customer") || hasFeature("client");
       if (
         target.includes("staff-settings") ||

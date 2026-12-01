@@ -8,6 +8,7 @@ import Services from "../pages/services";
 import Customers from "../pages/customers";
 import Staff from "../pages/staff";
 import Products from "../pages/products";
+import Orders from "../pages/orders";
 import LedgerIncome from "../pages/ledger/income";
 import LedgerExpenses from "../pages/ledger/expenses";
 import LedgerTransactions from "../pages/ledger/transactions";
@@ -96,6 +97,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute requiredPermission="viewProducts" requiredPage="products">
             <Products />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={ROUTES.ORDERS}
+        element={
+          <ProtectedRoute requiredPermission="viewProducts" requiredPage="orders">
+            <Orders />
           </ProtectedRoute>
         }
       />

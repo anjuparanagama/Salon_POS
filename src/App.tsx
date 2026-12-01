@@ -9,6 +9,7 @@ import {
   Home,
   LayoutDashboard,
   Package,
+  ShoppingBag,
   TrendingDown,
   TrendingUp,
   Users,
@@ -64,6 +65,11 @@ function AppContent() {
         label: t("nav.products", "Products"),
         href: ROUTES.PRODUCTS,
         icon: Package,
+      },
+      {
+        label: t("nav.orders", "Web Orders"),
+        href: ROUTES.ORDERS,
+        icon: ShoppingBag,
       },
       {
         label: t("nav.ledger", "Ledger"),
@@ -129,6 +135,12 @@ function AppContent() {
           { label: t("nav.home", "Home"), href: ROUTES.DASHBOARD, icon: Home },
           { label: t("nav.salonInventory", "Salon Inventory") },
           { label: t("nav.products", "Products"), href: ROUTES.PRODUCTS, isCurrent: true },
+        ];
+      case ROUTES.ORDERS:
+        return [
+          { label: t("nav.home", "Home"), href: ROUTES.DASHBOARD, icon: Home },
+          { label: t("nav.salonInventory", "Salon Inventory") },
+          { label: t("nav.orders", "Web Orders"), href: ROUTES.ORDERS, isCurrent: true },
         ];
       case ROUTES.LEDGER:
       case ROUTES.LEDGER_INCOME:

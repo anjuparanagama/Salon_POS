@@ -3,6 +3,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   Package,
+  ShoppingBag,
   BookOpen,
   TrendingUp,
   TrendingDown,
@@ -18,6 +19,7 @@ export const ROUTES = {
   APPOINTMENTS: "/appointments",
   SERVICES: "/services",
   PRODUCTS: "/products",
+  ORDERS: "/orders",
   CUSTOMERS: "/customers",
   STAFF: "/staff",
   LEDGER: "/ledger",
@@ -59,6 +61,11 @@ export const sidebarRoutes: SidebarItem[] = [
     label: "Products",
     href: ROUTES.PRODUCTS,
     icon: Package,
+  },
+  {
+    label: "Web Orders",
+    href: ROUTES.ORDERS,
+    icon: ShoppingBag,
   },
   {
     label: "Ledger",
