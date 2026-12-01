@@ -84,7 +84,7 @@ export function ReferralSettingsView() {
   }
 
   const referralCode = summary?.referral_code || "SRI-REFER";
-  const shareLink = summary?.referral_link || `${window.location.origin}/register?ref=${referralCode}`;
+  // const shareLink = summary?.referral_link || `${window.location.origin}/register?ref=${referralCode}`;
 
   return (
     <div className="space-y-6">
@@ -133,9 +133,9 @@ export function ReferralSettingsView() {
                 )}
               </Button>
             </div>
-            <p className="text-xs text-slate-500">
+            {/* <p className="text-xs text-slate-500">
               Share this code for new users to enter during registration.
-            </p>
+            </p> */}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-2 lg:pt-0">
@@ -168,14 +168,14 @@ export function ReferralSettingsView() {
         </div>
 
         {/* Shareable Link Box */}
-        <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50 p-3">
+        {/* <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50 p-3">
           <label className="block text-[11px] font-semibold text-slate-500 mb-1">
             Direct Shareable URL
           </label>
           <div className="flex items-center justify-between gap-2 overflow-hidden text-xs text-slate-700 font-mono">
             <span className="truncate">{shareLink}</span>
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* Referral Statistics Overview */}

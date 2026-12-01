@@ -22,6 +22,8 @@ import ReferralSettingsView from "./components/referral-settings";
 import SharedWebSettingsView from "./components/shared-web-settings";
 import type { SettingsCardItem, SettingsSectionId } from "./types";
 import { Button } from "../../components/button";
+import { useSubscription } from "../../context/use-subscription";
+import { PackageLockedView } from "../../components/package-locked-view";
 
 export const SETTINGS_ITEMS: SettingsCardItem[] = [
   {
@@ -116,6 +118,11 @@ export const SETTINGS_ITEMS: SettingsCardItem[] = [
 
 export function Settings() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { hasPageAccess, loading: subLoading } = useSubscription();
+  const isStaffSettingsAllowed = subLoading || hasPageAccess("staff-settings");
+  const visibleSettingsItems = SETTINGS_ITEMS.filter(
+    (item) => item.id !== "staff" || isStaffSettingsAllowed
+  );
 
   // Read section from query params (?section=categories / staff / general / etc.)
   const rawSection = searchParams.get("section") as SettingsSectionId | null;
@@ -175,7 +182,7 @@ export function Settings() {
             : "Manage your salon configurations, appointments, staff policies, layouts, and notifications."
         }
         centerContent={
-          activeSection === "staff" ? (
+          activeSection === "staff" && isStaffSettingsAllowed ? (
             <div className="flex items-center gap-2">
               <Button
                 type="button"
@@ -303,7 +310,7 @@ export function Settings() {
       {!activeSection ? (
         /* Cards Grid Layout: 4 cards per row */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {SETTINGS_ITEMS.map((item) => (
+          {visibleSettingsItems.map((item) => (
             <SettingsCard
               key={item.id}
               item={item}
@@ -319,9 +326,12 @@ export function Settings() {
             <GeneralSettingsView activeTab={generalTab} onTabChange={setGeneralTab} />
           )}
           {/* {activeSection === "appointments" && <AppointmentsSettingsView />} */}
-          {activeSection === "staff" && (
-            <StaffSettingsView activeTab={staffTab} onTabChange={setStaffTab} />
-          )}
+          {activeSection === "staff" &&
+            (isStaffSettingsAllowed ? (
+              <StaffSettingsView activeTab={staffTab} onTabChange={setStaffTab} />
+            ) : (
+              <PackageLockedView pageName="Staff Settings" />
+            ))}
           {activeSection === "layout" && <LayoutSettingsView />}
           {activeSection === "notifications" && <NotificationSettingsView />}
           {activeSection === "categories" && (

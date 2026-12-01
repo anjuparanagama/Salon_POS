@@ -91,7 +91,24 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       if (target.includes("service")) return hasFeature("service");
       if (target.includes("product")) return hasFeature("product") || hasFeature("inventory");
       if (target.includes("customer")) return hasFeature("customer") || hasFeature("client");
-      if (target.includes("staff")) return hasFeature("staff") || hasFeature("stylist");
+      if (
+        target.includes("staff-settings") ||
+        target.includes("staff_settings") ||
+        target.includes("staff_roles")
+      ) {
+        return (
+          hasFeature("role-based security") ||
+          hasFeature("permissions matrix") ||
+          hasFeature("staff role")
+        );
+      }
+      if (target.includes("staff")) {
+        return (
+          hasFeature("staff & stylist") ||
+          hasFeature("staff management") ||
+          hasFeature("stylist management")
+        );
+      }
       if (target.includes("ledger") || target.includes("income") || target.includes("expense")) {
         return hasFeature("ledger") || hasFeature("income") || hasFeature("expense");
       }
