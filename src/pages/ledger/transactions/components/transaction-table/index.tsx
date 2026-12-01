@@ -6,9 +6,9 @@ import {
   CreditCard,
   Banknote,
   Building2,
-  Receipt,
 } from "lucide-react";
 import { TableSkeleton } from "@/components/skeleton";
+import { EmptyState } from "@/components/empty-state";
 import type { TransactionRecord } from "../../../../../interface/ledger.types";
 import { formatPrice } from "../../../../../helpers/price.helper";
 
@@ -24,15 +24,10 @@ export function TransactionTable({ records, isLoading = false }: TransactionTabl
 
   if (records.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white p-12 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-slate-50 text-slate-400">
-          <Receipt className="size-6" />
-        </div>
-        <h3 className="mt-3 text-sm font-semibold text-slate-800">No transactions found</h3>
-        <p className="mt-1 text-xs text-slate-500">
-          Try adjusting your transaction type filters, search terms, or date range.
-        </p>
-      </div>
+      <EmptyState
+        title="No transactions found"
+        description="Try adjusting your transaction type filters, search terms, or date range."
+      />
     );
   }
 

@@ -1,5 +1,6 @@
-import { Edit3, Trash2, Phone, Mail, AlertCircle, Calendar, History } from "lucide-react";
+import { Edit3, Trash2, Phone, Mail, Calendar, History } from "lucide-react";
 import { TableSkeleton } from "@/components/skeleton";
+import { EmptyState } from "@/components/empty-state";
 import type { Customer, CustomerGender } from "../../../../interface/customer.types";
 import { formatPrice } from "../../../../helpers/price.helper";
 import { Button } from "../../../../components/button";
@@ -46,15 +47,10 @@ export function CustomerList({
 
   if (customers.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white p-12 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-slate-50 text-slate-400">
-          <AlertCircle className="size-6" />
-        </div>
-        <h3 className="mt-3 text-sm font-semibold text-slate-800">No customers found</h3>
-        <p className="mt-1 text-xs text-slate-500">
-          Try clearing search filters or add a new customer to get started.
-        </p>
-      </div>
+      <EmptyState
+        title="No customers found"
+        description="Try clearing search filters or add a new customer to get started."
+      />
     );
   }
 

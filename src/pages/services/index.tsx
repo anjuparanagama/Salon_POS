@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, Layers, Share2 } from "lucide-react";
+import { Plus, Share2 } from "lucide-react";
 import { CardGridSkeleton } from "../../components/skeleton";
+import { EmptyState } from "../../components/empty-state";
 import Pagination from "../../components/pagination";
 import type {
   ServiceItem,
@@ -242,15 +243,10 @@ export function Services() {
       {isLoading && services.length === 0 ? (
         <CardGridSkeleton count={6} />
       ) : filteredServices.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white p-12 text-center">
-          <div className="flex size-12 items-center justify-center rounded-full bg-slate-50 text-slate-400">
-            <Layers className="size-6" />
-          </div>
-          <h3 className="mt-3 text-sm font-semibold text-slate-800">No services found</h3>
-          <p className="mt-1 text-xs text-slate-500">
-            Try switching category tabs or clearing your search keywords.
-          </p>
-        </div>
+        <EmptyState
+          title="No services found"
+          description="Try switching category tabs or clearing your search keywords."
+        />
       ) : (
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

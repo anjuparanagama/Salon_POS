@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { referralService } from "../../../../services/referral.service";
 import { SplitViewSkeleton } from "@/components/skeleton";
+import { EmptyState } from "@/components/empty-state";
 import type { ReferralSummary } from "../../../../interface/referral.types";
 import { Button } from "../../../../components/button";
 
@@ -262,15 +263,12 @@ export function ReferralSettingsView() {
             </table>
           </div>
         ) : (
-          <div className="p-8 text-center">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 mb-3">
-              <Users className="size-6" />
-            </div>
-            <h4 className="text-sm font-bold text-slate-800">No Referrals Yet</h4>
-            <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
-              Share your referral code with friends and business partners in the salon industry to start earning free months!
-            </p>
-          </div>
+          <EmptyState
+            variant="inline"
+            size="sm"
+            title="No Referrals Yet"
+            description="Share your referral code with friends and business partners in the salon industry to start earning free months!"
+          />
         )}
       </div>
 

@@ -5,6 +5,7 @@ import {
   useTable,
   type RowData,
 } from "@tanstack/react-table";
+import { EmptyState } from "@/components/empty-state";
 
 type TableRecord = Record<string, unknown>;
 
@@ -96,7 +97,7 @@ export function Table<T extends TableRecord & RowData>({
               className="px-4 py-8 text-center text-slate-500"
               colSpan={Math.max(columns.length, 1)}
             >
-              No data available
+              <EmptyState variant="inline" size="sm" title="No data available" />
             </td>
           </tr>
         )}

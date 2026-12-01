@@ -1,6 +1,7 @@
 import { ShoppingBag, Sparkles, Search, Plus } from "lucide-react";
 import { Button } from "../../../components/button";
 import { Input } from "../../../components/input";
+import { EmptyState } from "../../../components/empty-state";
 import type { Product } from "../../../interface/product.types";
 import type {
   CartProductItem,
@@ -167,9 +168,17 @@ export function CheckoutCatalogExplorer({
               );
             })}
             {filteredProducts.length === 0 && (
-              <p className="col-span-2 text-center text-xs text-slate-400 py-6 italic">
-                No retail products found matching "{searchQuery}".
-              </p>
+              <EmptyState
+                variant="inline"
+                size="sm"
+                className="col-span-2"
+                title="No retail products found"
+                description={
+                  searchQuery
+                    ? `No retail products found matching "${searchQuery}".`
+                    : "No retail products available in this category."
+                }
+              />
             )}
           </div>
         ) : (
@@ -204,9 +213,17 @@ export function CheckoutCatalogExplorer({
               );
             })}
             {filteredServices.length === 0 && (
-              <p className="col-span-2 text-center text-xs text-slate-400 py-6 italic">
-                No services found matching "{searchQuery}".
-              </p>
+              <EmptyState
+                variant="inline"
+                size="sm"
+                className="col-span-2"
+                title="No services found"
+                description={
+                  searchQuery
+                    ? `No services found matching "${searchQuery}".`
+                    : "No services available."
+                }
+              />
             )}
           </div>
         )}

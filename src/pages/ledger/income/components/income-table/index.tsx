@@ -1,5 +1,6 @@
-import { Scissors, Package, CreditCard, Banknote, Building2, Receipt } from "lucide-react";
+import { Scissors, Package, CreditCard, Banknote, Building2 } from "lucide-react";
 import { TableSkeleton } from "@/components/skeleton";
+import { EmptyState } from "@/components/empty-state";
 import type { IncomeRecord } from "../../../../../interface/ledger.types";
 import { formatPrice } from "../../../../../helpers/price.helper";
 
@@ -16,15 +17,10 @@ export function IncomeTable({ records, isLoading = false, visibleColumns = {} }:
 
   if (records.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white p-12 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-slate-50 text-slate-400">
-          <Receipt className="size-6" />
-        </div>
-        <h3 className="mt-3 text-sm font-semibold text-slate-800">No income records found</h3>
-        <p className="mt-1 text-xs text-slate-500">
-          No sales matches your current filter criteria or date range.
-        </p>
-      </div>
+      <EmptyState
+        title="No income records found"
+        description="No sales matches your current filter criteria or date range."
+      />
     );
   }
 

@@ -1,11 +1,11 @@
 import {
-  Users,
   Trash2,
   ShieldCheck,
   Loader2,
   ChevronsUpDown,
   Pencil,
 } from "lucide-react";
+import { EmptyState } from "../../../../../components/empty-state";
 import type { StaffRoleItem } from "../../../../../interface/staff.types";
 import type { StaffRoleType } from "../../../types";
 import type { ComputedRole, RoleSortField, VisibleColumns } from "../../../../../interface/staff-settings.types";
@@ -122,14 +122,17 @@ export function RolesTable({
               </tr>
             ) : paginatedRoles.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-12 text-center text-slate-500">
-                  <Users className="size-8 mx-auto text-slate-300 mb-2" />
-                  <p className="font-semibold text-slate-700">No staff roles found</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    {roleSearchQuery
-                      ? "Try adjusting your search keywords"
-                      : 'Click "+ Add New Role" to register your first custom role.'}
-                  </p>
+                <td colSpan={7} className="py-10 text-center text-slate-500">
+                  <EmptyState
+                    variant="inline"
+                    size="sm"
+                    title="No staff roles found"
+                    description={
+                      roleSearchQuery
+                        ? "Try adjusting your search keywords"
+                        : 'Click "+ Add New Role" to register your first custom role.'
+                    }
+                  />
                 </td>
               </tr>
             ) : (

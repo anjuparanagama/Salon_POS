@@ -2,12 +2,12 @@ import {
   CreditCard,
   Banknote,
   Building2,
-  Receipt,
   Eye,
   Pencil,
   Trash2,
 } from "lucide-react";
 import { TableSkeleton } from "@/components/skeleton";
+import { EmptyState } from "@/components/empty-state";
 import type { ExpenseRecord } from "../../../../../interface/ledger.types";
 import { formatPrice } from "../../../../../helpers/price.helper";
 import { getCategoryMeta } from "../../../../../helpers/ledger.helper";
@@ -36,15 +36,10 @@ export function ExpenseTable({
 
   if (records.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white p-12 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-slate-50 text-slate-400">
-          <Receipt className="size-6" />
-        </div>
-        <h3 className="mt-3 text-sm font-semibold text-slate-800">No expenses recorded</h3>
-        <p className="mt-1 text-xs text-slate-500">
-          Try adjusting your search criteria, category filter, or add a new expense.
-        </p>
-      </div>
+      <EmptyState
+        title="No expenses recorded"
+        description="Try adjusting your search criteria, category filter, or add a new expense."
+      />
     );
   }
 

@@ -4,13 +4,13 @@ import {
   User,
   Clock,
   Scissors,
-  AlertCircle,
   Loader2,
   Phone,
   Mail,
   Edit3,
 } from "lucide-react";
 import SidePanel from "../../../../components/side-panel";
+import { EmptyState } from "../../../../components/empty-state";
 import { formatPrice } from "../../../../helpers/price.helper";
 import { customersService } from "../../../../services/customers.service";
 import type { Customer, CustomerGender, ServiceHistoryItem } from "../../../../interface/customer.types";
@@ -176,13 +176,12 @@ export function CustomerViewPanel({
               <span className="mt-2 text-xs">Loading service records...</span>
             </div>
           ) : history.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-8 text-center">
-              <AlertCircle className="size-6 text-slate-400" />
-              <p className="mt-2 font-medium text-slate-700">No service history yet</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Appointments and treatments booked for this customer will appear here.
-              </p>
-            </div>
+            <EmptyState
+              size="sm"
+              className="bg-slate-50/50"
+              title="No service history yet"
+              description="Appointments and treatments booked for this customer will appear here."
+            />
           ) : (
             <div className="flex flex-col divide-y divide-slate-100 rounded-xl border border-slate-100 bg-white">
               {history.map((item) => (

@@ -1,10 +1,10 @@
 import {
-  FolderTree,
   Loader2,
   ChevronsUpDown,
   Pencil,
   Trash2,
 } from "lucide-react";
+import { EmptyState } from "../../../../../components/empty-state";
 import type {
   CategoryKind,
   CategoryTableItem,
@@ -130,14 +130,17 @@ export function CategoryTable({
               </tr>
             ) : paginatedCategories.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-12 text-center text-slate-500">
-                  <FolderTree className="size-8 mx-auto text-slate-300 mb-2" />
-                  <p className="font-semibold text-slate-700">No categories found</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    {searchQuery
-                      ? "Try clearing your search query"
-                      : `Click "+ Add Category" to create your first ${activeTab} category.`}
-                  </p>
+                <td colSpan={7} className="py-10 text-center text-slate-500">
+                  <EmptyState
+                    variant="inline"
+                    size="sm"
+                    title="No categories found"
+                    description={
+                      searchQuery
+                        ? "Try clearing your search query"
+                        : `Click "+ Add Category" to create your first ${activeTab} category.`
+                    }
+                  />
                 </td>
               </tr>
             ) : (

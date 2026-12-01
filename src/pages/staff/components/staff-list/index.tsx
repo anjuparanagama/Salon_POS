@@ -1,5 +1,6 @@
-import { Eye, Edit3, Trash2, Phone, Mail, AlertCircle, ShieldCheck } from "lucide-react";
+import { Eye, Edit3, Trash2, Phone, Mail, ShieldCheck } from "lucide-react";
 import { TableSkeleton } from "@/components/skeleton";
+import { EmptyState } from "@/components/empty-state";
 import type { StaffMember, StaffRole } from "../../../../interface/staff.types";
 import { formatStaffId } from "../../../../helpers/format-id.helper";
 import { Button } from "../../../../components/button";
@@ -50,15 +51,10 @@ export function StaffList({
 
   if (staffList.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white p-12 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-slate-50 text-slate-400">
-          <AlertCircle className="size-6" />
-        </div>
-        <h3 className="mt-3 text-sm font-semibold text-slate-800">No staff members found</h3>
-        <p className="mt-1 text-xs text-slate-500">
-          Adjust search criteria or add new stylists to your salon team.
-        </p>
-      </div>
+      <EmptyState
+        title="No staff members found"
+        description="Adjust search criteria or add new stylists to your salon team."
+      />
     );
   }
 

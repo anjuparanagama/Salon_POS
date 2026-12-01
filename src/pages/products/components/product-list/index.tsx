@@ -6,6 +6,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { TableSkeleton } from "@/components/skeleton";
+import { EmptyState } from "@/components/empty-state";
 import type { Product } from "../../../../interface/product.types";
 import { formatPrice } from "../../../../helpers/price.helper";
 import { Button } from "../../../../components/button";
@@ -39,15 +40,12 @@ export function ProductList({
 
   if (products.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white p-10 text-center shadow-xs">
-        <div className="flex size-10 items-center justify-center rounded-full bg-slate-50 text-slate-400">
-          <AlertCircle className="size-5" />
-        </div>
-        <h3 className="mt-2.5 text-xs font-semibold text-slate-800">No products found</h3>
-        <p className="mt-0.5 text-[11px] text-slate-500">
-          Try adjusting your search terms or filters to find what you're looking for.
-        </p>
-      </div>
+      <EmptyState
+        size="sm"
+        className="shadow-xs"
+        title="No products found"
+        description="Try adjusting your search terms or filters to find what you're looking for."
+      />
     );
   }
 
