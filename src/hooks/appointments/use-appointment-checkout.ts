@@ -56,6 +56,7 @@ export function useAppointmentCheckout({
   // Customer details (for walk-in or editing)
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
+  const [notes, setNotes] = useState("");
 
   // Adjustments & Payments
   const [discountAmount, setDiscountAmount] = useState<number>(0);
@@ -282,6 +283,7 @@ export function useAppointmentCheckout({
         discount: Number(discountAmount || 0),
         tax: 0,
         payments: payments.filter((p) => Number(p.amount) > 0),
+        notes: notes.trim() || undefined,
       };
 
       let result: InvoiceDetailResponse;
@@ -470,6 +472,8 @@ ${salon.phone ? `Hotline: ${salon.phone}` : ""}`.trim();
     setClientName,
     clientPhone,
     setClientPhone,
+    notes,
+    setNotes,
     waPhone,
     setWaPhone,
     discountAmount,

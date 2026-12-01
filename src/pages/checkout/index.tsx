@@ -1,5 +1,6 @@
 import { ArrowLeft, RotateCcw, AlertCircle } from "lucide-react";
 import { SplitViewSkeleton } from "../../components/skeleton";
+import { CheckoutNotesCard } from "../../components/checkout-notes-card";
 import Header from "../../components/header";
 import { formatAppointmentId } from "../../helpers/format-id.helper";
 import { ROUTES } from "../../routes/sidebar.routes";
@@ -47,6 +48,8 @@ export function CheckoutPage() {
     setClientName,
     clientPhone,
     setClientPhone,
+    notes,
+    setNotes,
     discountAmount,
     setDiscountAmount,
     payments,
@@ -187,6 +190,8 @@ export function CheckoutPage() {
                 setClientPhone={setClientPhone}
                 setWaPhone={setWaPhone}
               />
+
+              <CheckoutNotesCard notes={notes} onChange={setNotes} />
 
               <CheckoutBillingCard
                 subtotal={subtotal}

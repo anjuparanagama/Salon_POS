@@ -12,6 +12,7 @@ import {
   AppointmentCheckoutSuccessView,
   AppointmentCheckoutFooter,
 } from "./components";
+import { CheckoutNotesCard } from "../../../../components/checkout-notes-card";
 import { Button } from "../../../../components/button";
 
 export type { AppointmentCheckoutModalProps };
@@ -41,6 +42,8 @@ export function AppointmentCheckoutModal({
     setClientName,
     clientPhone,
     setClientPhone,
+    notes,
+    setNotes,
     waPhone,
     setWaPhone,
     discountAmount,
@@ -168,6 +171,8 @@ export function AppointmentCheckoutModal({
                 setClientPhone={setClientPhone}
                 setWaPhone={setWaPhone}
               />
+
+              <CheckoutNotesCard notes={notes} onChange={setNotes} />
 
               <AppointmentCheckoutBillingCard
                 subtotal={subtotal}

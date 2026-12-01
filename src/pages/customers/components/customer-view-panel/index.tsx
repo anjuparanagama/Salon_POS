@@ -220,6 +220,11 @@ export function CustomerViewPanel({
                           </span>
                         )}
                       </div>
+                      {item.notes && (
+                        <div className="mt-1.5 rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-1 text-[11px] text-amber-900">
+                          <span className="font-semibold">Note:</span> {item.notes}
+                        </div>
+                      )}
                     </div>
                   </div>
 

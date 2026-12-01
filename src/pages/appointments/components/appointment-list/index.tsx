@@ -497,8 +497,8 @@ export function AppointmentList({
                         <Eye className="size-4" />
                       </Button>
 
-                      {/* 5. Edit (only if not completed and not invoiced) */}
-                      {apt.status !== "completed" && !apt.hasInvoice && (
+                      {/* 5. Edit (only if not completed, cancelled, or invoiced) */}
+                      {apt.status !== "completed" && apt.status !== "cancelled" && !apt.hasInvoice && (
                         <Button
                           type="button"
                           onClick={() => onEdit?.(apt)}
@@ -507,19 +507,6 @@ export function AppointmentList({
                           className="rounded-md p-1.5 text-primary hover:bg-primary-lighter/60 hover:text-primary-dark transition cursor-pointer"
                         >
                           <Pencil className="size-4" />
-                        </Button>
-                      )}
-
-                      {/* 3. Cancelled Appointments -> View Details */}
-                      {apt.status === "cancelled" && (
-                        <Button
-                          type="button"
-                          onClick={() => onView?.(apt)}
-                          title="View Details"
-                          aria-label="View Details"
-                          className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
-                        >
-                          <Eye className="size-4" />
                         </Button>
                       )}
                     </div>

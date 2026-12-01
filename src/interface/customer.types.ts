@@ -12,6 +12,7 @@ export type ServiceHistoryItem = {
   price: number;
   durationMinutes?: number;
   status: string;
+  notes?: string | null;
 };
 
 export type Customer = {

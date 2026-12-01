@@ -46,6 +46,7 @@ export function useCheckout() {
   const [includeApptServices, setIncludeApptServices] = useState(true);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
+  const [notes, setNotes] = useState("");
 
   // Submission & Post-Checkout State
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -192,6 +193,7 @@ export function useCheckout() {
     setSelectedAppointment(null);
     setClientName("");
     setClientPhone("");
+    setNotes("");
     setWaPhone("+94");
     navigate(ROUTES.CHECKOUT, { replace: true, state: {} });
   };
@@ -233,6 +235,7 @@ export function useCheckout() {
         discount: Number(discountAmount || 0),
         tax: 0,
         payments: payments.filter((p) => Number(p.amount) > 0),
+        notes: notes.trim() || undefined,
       };
 
       let result: InvoiceDetailResponse;
@@ -262,6 +265,7 @@ export function useCheckout() {
     setIncludeApptServices(true);
     setClientName("");
     setClientPhone("");
+    setNotes("");
     setErrorMsg(null);
     setWaNotice(null);
     resetCart();
@@ -327,6 +331,8 @@ export function useCheckout() {
     setClientName,
     clientPhone,
     setClientPhone,
+    notes,
+    setNotes,
     discountAmount,
     setDiscountAmount,
     payments,

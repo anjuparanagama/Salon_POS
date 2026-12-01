@@ -155,9 +155,9 @@ export const API_ENDPOINTS = {
     REQUEST_UPGRADE: "/api/v1/salon/packages/request-upgrade",
   },
   ORDERS: {
-    LIST: "/api/v1/salon/invoices/orders",
-    BY_REF: (orderRef: string) => `/api/v1/salon/invoices/orders/${encodeURIComponent(orderRef)}`,
-    UPDATE_STATUS: (orderId: string) => `/api/v1/salon/invoices/orders/${orderId}/status`,
+    LIST: "/api/v1/salon/orders",
+    BY_REF: (orderRef: string) => `/api/v1/salon/orders/${encodeURIComponent(orderRef)}`,
+    UPDATE_STATUS: (orderId: string) => `/api/v1/salon/orders/${orderId}/status`,
   },
   NOTIFICATIONS: {
     BASE: "/api/v1/salon/notifications",
