@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "../../components/toast";
 import {
   appointmentsService,
   type AppointmentQueryParams,
@@ -62,6 +63,7 @@ export function useAppointments(
       const created = await appointmentsService.createAppointment(data);
       await queryClient.invalidateQueries({ queryKey: ["appointments"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success("Appointment booked successfully.");
       return created;
     } catch {
       const fallback: Appointment = {
@@ -88,6 +90,7 @@ export function useAppointments(
       const updated = await appointmentsService.updateAppointment(id, data);
       await queryClient.invalidateQueries({ queryKey: ["appointments"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success("Appointment updated.");
       return updated;
     } catch {
       queryClient.setQueryData(
@@ -146,8 +149,10 @@ export function useAppointments(
       }
       await queryClient.invalidateQueries({ queryKey: ["appointments"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success(`Appointment marked as ${status}.`);
     } catch (err) {
       console.error("Failed to update status on server:", err);
+      toast.error("Failed to update appointment status.");
       await fetchAll();
     }
   };
@@ -169,8 +174,10 @@ export function useAppointments(
       await appointmentsService.cancelAppointment(id, reason);
       await queryClient.invalidateQueries({ queryKey: ["appointments"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.info("Appointment cancelled.");
     } catch (err) {
       console.error("Failed to cancel appointment on server:", err);
+      toast.error("Failed to cancel appointment.");
       await fetchAll();
     }
   };

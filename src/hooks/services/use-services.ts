@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "../../components/toast";
 import { servicesService, type ServiceQueryParams } from "../../services/services.service";
 import type {
   ServiceItem,
@@ -66,6 +67,7 @@ export function useServices(
       const created = await servicesService.createService(data);
       await queryClient.invalidateQueries({ queryKey: ["services"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success("Service added successfully.");
       return created;
     } catch {
       const mockCreated: ServiceItem = {
@@ -88,6 +90,7 @@ export function useServices(
       const updated = await servicesService.updateService(id, data);
       await queryClient.invalidateQueries({ queryKey: ["services"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success("Service updated successfully.");
       return updated;
     } catch {
       queryClient.setQueryData(

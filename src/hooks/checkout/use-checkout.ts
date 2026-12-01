@@ -8,6 +8,7 @@ import type {
   CatalogServiceItem,
 } from "../../interface/checkout.types";
 import { servicesService } from "../../services/services.service";
+import { toast } from "../../components/toast";
 import { productsService } from "../../services/products.service";
 import { appointmentsService } from "../../services/appointments.service";
 import {
@@ -242,10 +243,13 @@ export function useCheckout() {
       }
 
       setCompletedInvoice(result);
+      toast.success("Invoice completed and payment recorded!");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: any) {
       const msg = err.response?.data?.detail || err.message || "Failed to complete checkout.";
-      setErrorMsg(typeof msg === "string" ? msg : JSON.stringify(msg));
+      const text = typeof msg === "string" ? msg : JSON.stringify(msg);
+      setErrorMsg(text);
+      toast.error(text);
     } finally {
       setIsSubmitting(false);
     }

@@ -20,6 +20,7 @@ import { ROUTES } from "./routes/sidebar.routes";
 import { AuthProvider } from "./context/auth-provider";
 import { NotificationProvider } from "./context/notification-provider";
 import { SubscriptionProvider } from "./context/subscription-provider";
+import { ToastContainer } from "./components/toast";
 import { useSubscription } from "./context/use-subscription";
 import { useAuth } from "./context/use-auth";
 import type { BreadcrumbItem } from "./components/topheader";
@@ -237,6 +238,7 @@ export function App() {
         <SubscriptionProvider>
           <NotificationProvider>
             <AppContent />
+            <ToastContainer />
           </NotificationProvider>
         </SubscriptionProvider>
       </AuthProvider>

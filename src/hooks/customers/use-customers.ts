@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "../../components/toast";
 import {
   customersService,
   type CustomerQueryParams,
@@ -51,10 +52,12 @@ export function useCustomers(params?: CustomerQueryParams) {
     try {
       const created = await customersService.createCustomer(data);
       await queryClient.invalidateQueries({ queryKey: ["customers"] });
+      toast.success("Customer added successfully.");
       return created;
     } catch (err: any) {
       const message =
         err?.response?.data?.detail || err?.message || "Failed to create customer";
+      toast.error(message);
       throw new Error(message);
     }
   };
@@ -63,10 +66,12 @@ export function useCustomers(params?: CustomerQueryParams) {
     try {
       const updated = await customersService.updateCustomer(id, data);
       await queryClient.invalidateQueries({ queryKey: ["customers"] });
+      toast.success("Customer updated successfully.");
       return updated;
     } catch (err: any) {
       const message =
         err?.response?.data?.detail || err?.message || "Failed to update customer";
+      toast.error(message);
       throw new Error(message);
     }
   };
@@ -75,9 +80,11 @@ export function useCustomers(params?: CustomerQueryParams) {
     try {
       await customersService.deleteCustomer(id);
       await queryClient.invalidateQueries({ queryKey: ["customers"] });
+      toast.success("Customer deleted successfully.");
     } catch (err: any) {
       const message =
         err?.response?.data?.detail || err?.message || "Failed to delete customer";
+      toast.error(message);
       throw new Error(message);
     }
   };

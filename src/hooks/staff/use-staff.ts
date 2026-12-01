@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "../../components/toast";
 import { staffService, type StaffQueryParams } from "../../services/staff.service";
 import type {
   StaffMember,
@@ -92,6 +93,7 @@ export function useStaff(
     try {
       const updated = await staffService.updateStaff(id, data);
       await queryClient.invalidateQueries({ queryKey: ["staff"] });
+      toast.success("Staff member updated.");
       return updated;
     } catch {
       queryClient.setQueryData(
@@ -110,6 +112,7 @@ export function useStaff(
   const deleteStaff = async (id: string) => {
     try {
       await staffService.deleteStaff(id);
+      toast.success("Staff member removed.");
     } finally {
       await queryClient.invalidateQueries({ queryKey: ["staff"] });
     }

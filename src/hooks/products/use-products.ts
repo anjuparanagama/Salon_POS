@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "../../components/toast";
 import { productsService, type ProductQueryParams } from "../../services/products.service";
 import type {
   Product,
@@ -80,6 +81,7 @@ export function useProducts(
       const created = await productsService.createProduct(data);
       await queryClient.invalidateQueries({ queryKey: ["products"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success("Product added successfully.");
       return created;
     } catch {
       const fallback: Product = {
@@ -106,6 +108,7 @@ export function useProducts(
       const updated = await productsService.updateProduct(id, data);
       await queryClient.invalidateQueries({ queryKey: ["products"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success("Product updated successfully.");
       return updated;
     } catch {
       queryClient.setQueryData(

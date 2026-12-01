@@ -9,6 +9,7 @@ import { RegisterModal } from "./components/register-modal";
 import { ForgotPasswordModal } from "./components/forgot-password-modal";
 import { useAuth } from "../../context/use-auth";
 import { authService } from "../../services/auth.service";
+import { toast } from "../../components/toast";
 import type {
   AuthSubmitStatus,
   AuthErrorState,
@@ -69,6 +70,7 @@ export function Login() {
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
+      toast.warning("Please enter your email and password.");
       return;
     }
 
@@ -102,9 +104,12 @@ export function Login() {
       );
 
       setStatus("success");
+      toast.success(`Welcome back, ${displayName}!`, "Signed In");
       navigate(ROUTES.DASHBOARD, { replace: true });
     } catch (err: unknown) {
       setStatus("error");
+      let errorMessage = "An unexpected error occurred. Please try again.";
+
       if (axios.isAxiosError(err)) {
         if (!err.response) {
           if (import.meta.env.DEV) {
@@ -113,52 +118,40 @@ export function Login() {
               err
             );
           }
-          setErrors({
-            general:
-              "Unable to connect to Salora. Please check your internet connection and try again.",
-          });
+          errorMessage =
+            "Unable to connect to Salora. Please check your internet connection and try again.";
         } else if (err.response.status === 401) {
-          const detail =
+          errorMessage =
             typeof err.response.data?.detail === "string"
               ? err.response.data.detail
               : "Incorrect email or password. Please try again.";
-          setErrors({ general: detail });
         } else if (err.response.status === 403) {
-          setErrors({
-            general:
-              "Your account does not have permission to access the portal. Please contact your salon administrator.",
-          });
+          errorMessage =
+            "Your account does not have permission to access the portal. Please contact your salon administrator.";
         } else if (err.response.status === 422) {
-          setErrors({
-            general: "Please enter a valid email address and password.",
-          });
+          errorMessage = "Please enter a valid email address and password.";
         } else if (err.response.status === 429) {
-          setErrors({
-            general:
-              "Too many login attempts. Please wait a moment before trying again.",
-          });
+          errorMessage =
+            "Too many login attempts. Please wait a moment before trying again.";
         } else if (err.response.status >= 500) {
           if (import.meta.env.DEV) {
             console.error("[Auth Debug] Server error:", err.response.data);
           }
-          setErrors({
-            general:
-              "Our service is temporarily unavailable. Please try again in a few moments.",
-          });
+          errorMessage =
+            "Our service is temporarily unavailable. Please try again in a few moments.";
         } else {
-          const detail =
-            typeof err.response.data?.detail === "string" &&
-            !err.response.data.detail.toLowerCase().includes("traceback") &&
-            !err.response.data.detail.toLowerCase().includes("internal server")
-              ? err.response.data.detail
+          const detail = err.response.data?.detail;
+          errorMessage =
+            typeof detail === "string" &&
+            !detail.toLowerCase().includes("traceback") &&
+            !detail.toLowerCase().includes("internal server")
+              ? detail
               : "Unable to sign in right now. Please try again.";
-          setErrors({ general: detail });
         }
-      } else {
-        setErrors({
-          general: "An unexpected error occurred. Please try again.",
-        });
       }
+
+      setErrors({ general: errorMessage });
+      toast.error(errorMessage);
     }
   };
 
