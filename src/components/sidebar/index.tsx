@@ -16,6 +16,7 @@ import { sidebarRoutes } from "../../routes/sidebar.routes";
 import { useAuth } from "../../context/use-auth";
 import type { SidebarItem } from "../../interface/routes.types";
 import { Button } from "../button";
+import { XmasSnowfall, XMAS_THEME_ENABLED } from "../../themes/xmas";
 
 export type { SidebarItem };
 
@@ -489,10 +490,11 @@ export function Sidebar({
   return (
     <aside
       className={[
-        "ml-1 flex h-screen min-w-0 shrink-0 flex-col overflow-visible transition-[width] duration-200",
+        "relative ml-1 flex h-screen min-w-0 shrink-0 flex-col overflow-visible transition-[width] duration-200",
         isCollapsed ? "w-20" : "w-[max(13.2857vw,13rem)] bg-[#FFF4F7]",
       ].join(" ")}
     >
+      {XMAS_THEME_ENABLED && <XmasSnowfall density="sidebar" className="z-[5]" />}
       <nav aria-label="Main navigation" className="flex h-full flex-col">
         <ul
           className={[
@@ -503,7 +505,7 @@ export function Sidebar({
         >
           <li
             className={[
-              "flex items-center gap-2 px-2",
+              "relative z-[6] flex items-center gap-2 px-2",
               isCollapsed
                 ? "justify-center min-h-11 pb-0.5"
                 : "justify-between min-h-12 pb-0.5",
@@ -544,7 +546,7 @@ export function Sidebar({
                 : "mb-1.5 border-b border-white/10"
             }
           />
-          <div className={`flex flex-col ${isCollapsed ? "gap-0.5" : "gap-1"}`}>
+          <div className={`relative z-[6] flex flex-col ${isCollapsed ? "gap-0.5" : "gap-1"}`}>
             {beforeActive.map((item) => (
               <li key={item.href} className="list-none">
                 {renderItem(item)}
@@ -572,14 +574,14 @@ export function Sidebar({
           ].join(" ")}
           style={{ background: SIDEBAR_GRADIENT }}
         >
-          <ul className={`flex flex-col ${isCollapsed ? "gap-0.5" : "gap-1"}`}>
+          <ul className={`relative z-[6] flex flex-col ${isCollapsed ? "gap-0.5" : "gap-1"}`}>
             {afterActive.map((item) => (
               <li key={item.href}>{renderItem(item)}</li>
             ))}
           </ul>
 
           {/* Bottom container: Date/Time (single line) + Divider + Action Buttons */}
-          <div className="mt-auto pt-2">
+          <div className="relative z-[6] mt-auto pt-2">
             {/* Current Date and Time - Single Line without Year or Seconds */}
             <div
               className={[
