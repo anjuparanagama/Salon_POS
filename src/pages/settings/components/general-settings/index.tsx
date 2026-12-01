@@ -37,6 +37,7 @@ import {
 import { API_BASE_URL } from "../../../../config/api.config";
 import { FormSkeleton } from "@/components/skeleton";
 import { useConfirmationModal } from "../../../../components/confirmation-modal";
+import { toast } from "../../../../components/toast";
 
 export type GeneralTabType = "profile" | "financial" | "operations";
 
@@ -167,8 +168,12 @@ export function GeneralSettingsView({
       try {
         const data = await settingsService.getGeneralSettings();
         if (mounted) {
-          setFormData(data);
-          if (data.language && data.language !== currentLang) {
+          const savedLocalLng = localStorage.getItem("salon_pos_lng") as SupportedLanguage | null;
+          setFormData({
+            ...data,
+            language: savedLocalLng || data.language || currentLang,
+          });
+          if (!savedLocalLng && data.language && data.language !== currentLang) {
             void i18n.changeLanguage(data.language);
             localStorage.setItem("salon_pos_lng", data.language);
           }
@@ -190,12 +195,18 @@ export function GeneralSettingsView({
     return () => {
       mounted = false;
     };
-  }, [currentLang, i18n]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleLanguageChange = (code: SupportedLanguage) => {
     void i18n.changeLanguage(code);
     localStorage.setItem("salon_pos_lng", code);
     setFormData((prev) => ({ ...prev, language: code }));
+    void settingsService.updateGeneralSettings({ language: code }).catch(() => {
+      // Offline / quiet fallback; localStorage already updated
+    });
+    const label = SUPPORTED_LANGUAGES.find((l) => l.code === code)?.label || code;
+    toast.success(`Display language switched to ${label}.`);
   };
 
   const handleBusinessHourChange = (
@@ -223,12 +234,13 @@ export function GeneralSettingsView({
       const updated = await settingsService.updateGeneralSettings(formData);
       setFormData(updated);
       setIsSaved(true);
+      toast.success("General settings saved.");
       setTimeout(() => setIsSaved(false), 2500);
     } catch (err) {
       console.error("Failed saving general settings:", err);
-      setErrorMsg(
-        "Failed to save settings to server. Please check your network connection.",
-      );
+      const msg = "Failed to save settings to server. Please check your network connection.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setIsSaving(false);
     }
@@ -452,25 +464,6 @@ export function GeneralSettingsView({
               }
               className="rounded-xl border-slate-200 px-3.5 py-2 text-slate-900 focus:border-primary focus:ring-primary/20 bg-slate-50/50"
             />
-
-            <div>
-              <label className="block mb-1 font-medium text-slate-700">
-                Display Language
-              </label>
-              <select
-                value={formData.language || currentLang}
-                onChange={(e) =>
-                  handleLanguageChange(e.target.value as SupportedLanguage)
-                }
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-slate-900 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 bg-slate-50/50 cursor-pointer font-medium"
-              >
-                {SUPPORTED_LANGUAGES.map((lang) => (
-                  <option key={lang.code} value={lang.code}>
-                    {lang.nativeLabel} ({lang.label})
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
         </div>
       )}

@@ -24,7 +24,7 @@ const DEFAULT_TITLES: Record<ToastVariant, string> = {
   warning: "Warning!",
 };
 
-const MAX_TOASTS = 4;
+const MAX_TOASTS = 3;
 
 export const useToastStore = create<ToastState>((set) => ({
   toasts: [],
