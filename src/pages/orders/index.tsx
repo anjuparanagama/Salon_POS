@@ -8,12 +8,15 @@ import {
   Eye,
   PackageCheck,
   Phone,
+  Printer,
   RefreshCw,
   ShoppingBag,
   XCircle,
 } from "lucide-react";
 import Header from "../../components/header";
 import { ROUTES } from "../../routes/sidebar.routes";
+import type { Appointment } from "../../interface/appointment.types";
+import AppointmentInvoiceModal from "../appointments/components/appointment-invoice-modal";
 import { StatCard } from "../../components/stat-card";
 import TableToolbar, {
   type AvailableColumn,
@@ -112,6 +115,7 @@ export function Orders() {
     actions: true,
   });
   const [selectedOrder, setSelectedOrder] = useState<WebProductOrder | null>(null);
+  const [printingOrder, setPrintingOrder] = useState<WebProductOrder | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const fetchOrders = useCallback(async () => {
@@ -161,6 +165,31 @@ export function Orders() {
     navigate(`${ROUTES.CHECKOUT}?orderRef=${encodeURIComponent(order.order_number)}`, {
       state: { order },
     });
+  };
+
+  const mapOrderToPrintableAppointment = (order: WebProductOrder | null): Appointment | null => {
+    if (!order) return null;
+    const formattedDt = formatOrderDateTime(order.created_at);
+    const [datePart = "", ...timeParts] = formattedDt.split(" ");
+    return {
+      id: order.id,
+      appointmentNumber: order.order_number,
+      clientName: order.customer_name,
+      clientPhone: order.customer_phone,
+      serviceId: "",
+      serviceName: order.items.map((i) => `${i.product_name} ×${i.quantity}`).join(", ") || "Web Order",
+      staffId: "",
+      staffName: "Web Store",
+      durationMinutes: 0,
+      date: datePart === "-" ? "" : datePart,
+      time: timeParts.join(" ") || "12:00 PM",
+      price: Number(order.total_amount || 0),
+      status: "completed",
+      hasInvoice: Boolean(order.invoice_id),
+      invoiceId: order.invoice_id || undefined,
+      invoiceNumber: order.order_number,
+      notes: order.notes || undefined,
+    };
   };
 
   const handleToggleColumn = (columnKey: string) => {
@@ -480,6 +509,19 @@ export function Orders() {
                                 <span>Checkout</span>
                               </Button>
                             )}
+                            {(order.status.toLowerCase() === "completed" ||
+                              Boolean(order.invoice_id)) && (
+                              <button
+                                type="button"
+                                onClick={() => setPrintingOrder(order)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                aria-label="Print bill"
+                                title="Print / Re-print Bill"
+                              >
+                                <Printer className="size-3" />
+                                <span>Print Bill</span>
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => setSelectedOrder(order)}
@@ -643,9 +685,30 @@ export function Orders() {
                   </Button>
                 </div>
               )}
+
+            {(selectedOrder.status.toLowerCase() === "completed" ||
+              Boolean(selectedOrder.invoice_id)) && (
+              <div className="pt-3 border-t border-slate-100">
+                <Button
+                  type="button"
+                  onClick={() => setPrintingOrder(selectedOrder)}
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 py-2 text-xs font-semibold text-slate-700 cursor-pointer"
+                >
+                  <Printer className="size-3.5" />
+                  <span>Print / Share Bill</span>
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </SidePanel>
+
+      {/* Print / Re-print Bill Modal */}
+      <AppointmentInvoiceModal
+        isOpen={Boolean(printingOrder)}
+        onClose={() => setPrintingOrder(null)}
+        appointment={mapOrderToPrintableAppointment(printingOrder)}
+      />
     </div>
   );
 }

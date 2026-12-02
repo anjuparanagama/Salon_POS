@@ -16,6 +16,7 @@ export interface WebProductOrder {
   customer_name: string;
   customer_phone: string;
   customer_email?: string | null;
+  invoice_id?: string | null;
   total_amount: number;
   status: string;
   notes?: string | null;

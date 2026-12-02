@@ -1,4 +1,4 @@
-import { ArrowLeft, RotateCcw, AlertCircle } from "lucide-react";
+import { ArrowLeft, RotateCcw, AlertCircle, ShoppingBag } from "lucide-react";
 import { SplitViewSkeleton } from "../../components/skeleton";
 import { CheckoutNotesCard } from "../../components/checkout-notes-card";
 import Header from "../../components/header";
@@ -94,11 +94,11 @@ export function CheckoutPage() {
           <div className="flex items-center gap-2">
             <Button
               type="button"
-              onClick={() => navigate(ROUTES.APPOINTMENTS)}
+              onClick={() => navigate(selectedOrder ? ROUTES.ORDERS : ROUTES.APPOINTMENTS)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition cursor-pointer"
             >
               <ArrowLeft className="size-3.5" />
-              <span>Appointments</span>
+              <span>{selectedOrder ? "Web Orders" : "Appointments"}</span>
             </Button>
             <Button
               type="button"
@@ -144,15 +144,41 @@ export function CheckoutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* LEFT / CENTER PANEL: CATALOG & CART ITEMS (7 Cols) */}
             <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
-              <CheckoutAppointmentModeCard
-                selectedAppointment={selectedAppointment}
-                recentAppointments={recentAppointments}
-                bindAppointment={bindAppointment}
-                handleClearAppointment={handleClearAppointment}
-                includeApptServices={includeApptServices}
-                setIncludeApptServices={setIncludeApptServices}
-                appointmentServices={appointmentServices}
-              />
+              {selectedOrder ? (
+                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                  <div className="flex items-center gap-3">
+                    <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <ShoppingBag className="size-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold uppercase tracking-wider text-primary">
+                        Web Order Pickup · #{selectedOrder.order_number}
+                      </div>
+                      <div className="text-[11px] text-slate-600 mt-0.5">
+                        {selectedOrder.customer_name} · {selectedOrder.items_count}{" "}
+                        {selectedOrder.items_count === 1 ? "item" : "items"} loaded into cart
+                      </div>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    onClick={handleClearAppointment}
+                    className="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer shrink-0"
+                  >
+                    Switch to Walk-in Sale
+                  </Button>
+                </div>
+              ) : (
+                <CheckoutAppointmentModeCard
+                  selectedAppointment={selectedAppointment}
+                  recentAppointments={recentAppointments}
+                  bindAppointment={bindAppointment}
+                  handleClearAppointment={handleClearAppointment}
+                  includeApptServices={includeApptServices}
+                  setIncludeApptServices={setIncludeApptServices}
+                  appointmentServices={appointmentServices}
+                />
+              )}
 
               <CheckoutCatalogExplorer
                 catalogTab={catalogTab}

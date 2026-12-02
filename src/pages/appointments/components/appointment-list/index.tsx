@@ -313,14 +313,28 @@ export function AppointmentList({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {appointments.map((apt) => {
-              const badge = (apt.status && statusBadgeStyles[apt.status]) || defaultBadge;
-              const clientDisplayName = apt.clientName || "Client";
-              const clientDisplayPhone = apt.clientPhone || "N/A";
-              const serviceDisplayName = apt.serviceName || "Service";
-              const staffDisplayName = apt.staffName || "Specialist";
-              return (
-                <tr key={apt.id} className="group hover:bg-slate-50/70 transition-colors">
+            {(() => {
+              let lastDate: string | undefined;
+              let isAltDate = false;
+              return appointments.map((apt) => {
+                const currentDate = apt.date || "";
+                if (lastDate !== undefined && currentDate !== lastDate) {
+                  isAltDate = !isAltDate;
+                }
+                lastDate = currentDate;
+                const badge = (apt.status && statusBadgeStyles[apt.status]) || defaultBadge;
+                const clientDisplayName = apt.clientName || "Client";
+                const clientDisplayPhone = apt.clientPhone || "N/A";
+                const serviceDisplayName = apt.serviceName || "Service";
+                const staffDisplayName = apt.staffName || "Specialist";
+                const rowBgClass = isAltDate
+                  ? "bg-rose-50/45 hover:bg-rose-50/80"
+                  : "bg-white hover:bg-slate-100/70";
+                const stickyBgClass = isAltDate
+                  ? "bg-[#fff8f9] group-hover:bg-rose-50"
+                  : "bg-white group-hover:bg-slate-100";
+                return (
+                  <tr key={apt.id} className={`group transition-colors ${rowBgClass}`}>
                   {/* Appointment Number */}
                   {showAptNumber && (
                     <td className="whitespace-nowrap px-5 py-4 font-mono font-semibold text-slate-800">
@@ -440,7 +454,7 @@ export function AppointmentList({
 
                   {/* Actions Column - Sticky Right */}
                   {showActions && (
-                    <td className="sticky right-0 z-10 bg-white group-hover:bg-slate-50 whitespace-nowrap px-5 py-4 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-slate-100 transition-colors w-[130px] min-w-[130px]">
+                    <td className={`sticky right-0 z-10 ${stickyBgClass} whitespace-nowrap px-5 py-4 text-right shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] border-l border-slate-100 transition-colors w-[130px] min-w-[130px]`}>
                     <div className="inline-flex items-center justify-end gap-1.5">
                       {/* 1. Pending Appointments -> Approve Button */}
                       {apt.status === "pending" && (
@@ -514,7 +528,8 @@ export function AppointmentList({
                 )}
               </tr>
               );
-            })}
+              });
+            })()}
           </tbody>
         </table>
       </div>

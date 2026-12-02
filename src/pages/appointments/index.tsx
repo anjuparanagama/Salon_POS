@@ -18,6 +18,7 @@ import { registerStaff, registerService } from "../../services/appointments.serv
 import AppointmentStats from "./components/appointment-stats";
 import AppointmentFilters from "./components/appointment-filters";
 import AppointmentList from "./components/appointment-list";
+import AppointmentCalendar from "./components/appointment-calendar";
 import AppointmentModal from "./components/appointment-modal";
 import AppointmentViewModal from "./components/appointment-view-modal";
 import AppointmentInvoiceModal from "./components/appointment-invoice-modal";
@@ -128,6 +129,7 @@ export function Appointments() {
   }, [backendServices, appointments]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"table" | "calendar">("table");
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const [viewingAppointment, setViewingAppointment] = useState<Appointment | null>(null);
   const [invoicingAppointment, setInvoicingAppointment] = useState<Appointment | null>(null);
@@ -262,6 +264,24 @@ export function Appointments() {
         return false;
       }
       return true;
+    }).sort((a, b) => {
+      const dateA = a.date || "";
+      const dateB = b.date || "";
+      if (dateA !== dateB) {
+        return dateB.localeCompare(dateA);
+      }
+      const parseMinutes = (t?: string) => {
+        if (!t) return 0;
+        const m = t.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+        if (!m) return 0;
+        let h = Number(m[1]);
+        const min = Number(m[2]);
+        const mer = m[3]?.toUpperCase();
+        if (mer === "PM" && h < 12) h += 12;
+        if (mer === "AM" && h === 12) h = 0;
+        return h * 60 + min;
+      };
+      return parseMinutes(a.time) - parseMinutes(b.time);
     });
   }, [appointments, filters]);
 
@@ -340,6 +360,8 @@ export function Appointments() {
         filters={filters}
         staffList={staffList}
         onFilterChange={handleFilterChange}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
         pageSize={pageSize}
         onPageSizeChange={(newSize) => {
           setPageSize(newSize);
@@ -350,33 +372,50 @@ export function Appointments() {
         onExportCsv={handleExportCsv}
       />
 
-      {/* Appointments List */}
-      <AppointmentList
-        appointments={paginatedAppointments}
-        isLoading={isLoading}
-        visibleColumns={visibleColumns}
-        onStatusChange={handleStatusChange}
-        onApprove={handleApproveAppointment}
-        onView={handleViewAppointment}
-        onEdit={handleEditAppointment}
-        onPrintInvoice={handlePrintInvoice}
-        onCheckout={(apt) => {
-          if (apt.status === "completed" || apt.hasInvoice) return;
-          navigate(`${ROUTES.CHECKOUT}?appointmentId=${apt.id}`, { state: { appointment: apt } });
-        }}
-      />
-
-      {/* Pagination Footer */}
-      {filteredAppointments.length > 0 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={Math.max(1, Math.ceil(filteredAppointments.length / pageSize))}
-          totalItems={filteredAppointments.length}
-          pageSize={pageSize}
-          onPageChange={setCurrentPage}
-          itemLabel="appointments"
-          className="mt-1"
+      {/* Appointments Table or Calendar View */}
+      {viewMode === "calendar" ? (
+        <AppointmentCalendar
+          appointments={filteredAppointments}
+          onView={handleViewAppointment}
+          onEdit={handleEditAppointment}
+          onApprove={handleApproveAppointment}
+          onStatusChange={handleStatusChange}
+          onPrintInvoice={handlePrintInvoice}
+          onCheckout={(apt) => {
+            if (apt.status === "completed" || apt.hasInvoice) return;
+            navigate(`${ROUTES.CHECKOUT}?appointmentId=${apt.id}`, { state: { appointment: apt } });
+          }}
         />
+      ) : (
+        <>
+          <AppointmentList
+            appointments={paginatedAppointments}
+            isLoading={isLoading}
+            visibleColumns={visibleColumns}
+            onStatusChange={handleStatusChange}
+            onApprove={handleApproveAppointment}
+            onView={handleViewAppointment}
+            onEdit={handleEditAppointment}
+            onPrintInvoice={handlePrintInvoice}
+            onCheckout={(apt) => {
+              if (apt.status === "completed" || apt.hasInvoice) return;
+              navigate(`${ROUTES.CHECKOUT}?appointmentId=${apt.id}`, { state: { appointment: apt } });
+            }}
+          />
+
+          {/* Pagination Footer */}
+          {filteredAppointments.length > 0 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={Math.max(1, Math.ceil(filteredAppointments.length / pageSize))}
+              totalItems={filteredAppointments.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              itemLabel="appointments"
+              className="mt-1"
+            />
+          )}
+        </>
       )}
 
       {/* New / Edit Appointment Modal */}

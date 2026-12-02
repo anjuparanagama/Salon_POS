@@ -1,8 +1,10 @@
 import { useTranslation } from "react-i18next";
 import {
   Calendar,
+  CalendarDays,
   User,
   Activity,
+  Table2,
   X,
 } from "lucide-react";
 import { Button } from "../../../../components/button";
@@ -20,6 +22,8 @@ export type AppointmentFiltersProps = {
   filters: AppointmentFilterState;
   staffList: string[];
   onFilterChange: (filters: Partial<AppointmentFilterState>) => void;
+  viewMode?: "table" | "calendar";
+  onViewModeChange?: (mode: "table" | "calendar") => void;
   pageSize?: number;
   onPageSizeChange?: (size: number) => void;
   visibleColumns?: Record<string, boolean>;
@@ -51,6 +55,8 @@ export function AppointmentFilters({
   filters,
   staffList,
   onFilterChange,
+  viewMode = "table",
+  onViewModeChange,
   pageSize = 10,
   onPageSizeChange,
   visibleColumns = {},
@@ -183,6 +189,36 @@ export function AppointmentFilters({
       visibleColumns={visibleColumns}
       onToggleColumn={onToggleColumn}
       onExportCsv={onExportCsv}
+      extraRight={
+        onViewModeChange ? (
+          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => onViewModeChange("table")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                viewMode === "table"
+                  ? "bg-primary text-white shadow-2xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Table2 className="size-3.5" />
+              <span>Table</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onViewModeChange("calendar")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                viewMode === "calendar"
+                  ? "bg-primary text-white shadow-2xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <CalendarDays className="size-3.5" />
+              <span>Calendar</span>
+            </button>
+          </div>
+        ) : undefined
+      }
     />
   );
 }
