@@ -3,6 +3,7 @@ import SidePanel from "../../../../components/side-panel";
 import { Button } from "../../../../components/button";
 import { Input } from "../../../../components/input";
 import type { Customer, CustomerFormData, CustomerGender } from "../../../../interface/customer.types";
+import { getSriLankanPhoneError, sanitizePhoneInput } from "../../../../helpers/phone.helper";
 
 export type CustomerPanelProps = {
   isOpen: boolean;
@@ -27,8 +28,10 @@ export function CustomerPanel({
   isLoading = false,
 }: CustomerPanelProps) {
   const [formData, setFormData] = useState<CustomerFormData>(defaultInitialData);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   useEffect(() => {
+    setPhoneError(null);
     if (editingCustomer) {
       setFormData({
         name: editingCustomer.name,
@@ -43,7 +46,13 @@ export function CustomerPanel({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.phone.trim()) return;
+    if (!formData.name.trim()) return;
+    const phoneErr = getSriLankanPhoneError(formData.phone, true);
+    if (phoneErr) {
+      setPhoneError(phoneErr);
+      return;
+    }
+    setPhoneError(null);
     onSubmit(formData);
   };
 
@@ -101,12 +110,18 @@ export function CustomerPanel({
         {/* Phone */}
         <Input
           type="tel"
+          inputMode="numeric"
+          maxLength={10}
           required
           label={<>Number (Phone) <span className="text-rose-500">*</span></>}
           labelClassName="block mb-0 font-medium text-slate-700"
-          placeholder="e.g. 0771234567"
+          placeholder="e.g. 0711415147 or 711415147"
           value={formData.phone}
-          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+          error={phoneError || undefined}
+          onChange={(e) => {
+            if (phoneError) setPhoneError(null);
+            setFormData({ ...formData, phone: sanitizePhoneInput(e.target.value) });
+          }}
           className="rounded-lg border-slate-200 px-3 py-2 text-slate-900 focus:border-primary focus:ring-primary/20"
         />
 

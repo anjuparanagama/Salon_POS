@@ -11,6 +11,7 @@ import type {
 } from "../../../../interface/appointment.types";
 import { formatPrice } from "../../../../helpers/price.helper";
 import { formatAppointmentId } from "../../../../helpers/format-id.helper";
+import { getSriLankanPhoneError, sanitizePhoneInput } from "../../../../helpers/phone.helper";
 
 export type AppointmentModalProps = {
   isOpen: boolean;
@@ -83,6 +84,7 @@ function AppointmentForm({
   const [formData, setFormData] = useState<AppointmentFormData>(initialValues);
   const [serviceToAdd, setServiceToAdd] = useState<string>("");
   const [serviceError, setServiceError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   // Initialize selected services (default to empty unless editing or provided)
   const [selectedServices, setSelectedServices] = useState<
@@ -230,7 +232,13 @@ function AppointmentForm({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!formData.clientName.trim() || !formData.clientPhone.trim()) {
+    const phoneErr = getSriLankanPhoneError(formData.clientPhone, true);
+    if (phoneErr) {
+      setPhoneError(phoneErr);
+      return;
+    }
+    setPhoneError(null);
+    if (!formData.clientName.trim()) {
       return;
     }
     if (selectedServices.length === 0) {
@@ -285,14 +293,18 @@ function AppointmentForm({
 
         <Input
           type="tel"
+          inputMode="numeric"
+          maxLength={10}
           required
           label="Phone Number *"
           labelClassName="block mb-0 font-medium text-slate-700"
-          placeholder="e.g. +1 555-0199"
+          placeholder="e.g. 0711415147 or 711415147"
           value={formData.clientPhone}
-          onChange={(e) =>
-            setFormData({ ...formData, clientPhone: e.target.value })
-          }
+          error={phoneError || undefined}
+          onChange={(e) => {
+            if (phoneError) setPhoneError(null);
+            setFormData({ ...formData, clientPhone: sanitizePhoneInput(e.target.value) });
+          }}
           className="border-slate-200 px-3 py-2 text-slate-900 focus:border-primary focus:ring-primary/20 bg-white"
         />
       </div>

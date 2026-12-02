@@ -18,7 +18,7 @@ import {
 } from "../../services/checkout.service";
 import { ROUTES } from "../../routes/sidebar.routes";
 import { formatPrice } from "../../helpers/price.helper";
-import { formatCleanPhone } from "../../helpers/phone.helper";
+import { formatCleanPhone, getSriLankanPhoneError } from "../../helpers/phone.helper";
 import { isFutureAppointmentDate } from "../../helpers/date.helper";
 import { useCheckoutCart } from "./use-checkout-cart";
 import { useCheckoutWhatsApp } from "./use-checkout-whatsapp";
@@ -272,6 +272,12 @@ export function useCheckout() {
 
     if (subtotal <= 0) {
       setErrorMsg("Please include at least one service or product in the invoice.");
+      return;
+    }
+
+    const phoneErr = getSriLankanPhoneError(clientPhone, false);
+    if (phoneErr) {
+      setErrorMsg(phoneErr);
       return;
     }
 

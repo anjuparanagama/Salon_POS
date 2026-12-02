@@ -5,7 +5,8 @@ import type { AppNotification } from "../interface/notification.types";
 import { useAuth } from "./use-auth";
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const tenantKey = user?.salonId || user?.userId || "";
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -41,12 +42,14 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    setNotifications([]);
+    setUnreadCount(0);
     fetchNotifications();
 
     // Auto-refresh notifications every 45 seconds when authenticated
     const interval = setInterval(fetchNotifications, 45_000);
     return () => clearInterval(interval);
-  }, [fetchNotifications, isAuthenticated]);
+  }, [fetchNotifications, isAuthenticated, tenantKey]);
 
   const markAsRead = useCallback(async (id: string) => {
     setNotifications((prev) =>

@@ -1,5 +1,6 @@
 import { User, Phone } from "lucide-react";
 import { Input } from "../../../components/input";
+import { sanitizePhoneInput } from "../../../helpers/phone.helper";
 
 export interface CheckoutCustomerCardProps {
   clientName: string;
@@ -37,16 +38,18 @@ export function CheckoutCustomerCard({
         />
 
         <Input
-          type="text"
+          type="tel"
+          inputMode="numeric"
+          maxLength={10}
           label="Phone Number (for WhatsApp Receipt)"
           labelClassName="text-[11px] font-semibold text-slate-500 block mb-0"
           value={clientPhone}
           onChange={(e) => {
-            setClientPhone(e.target.value);
-            const clean = e.target.value.replace(/[^\d+]/g, "");
-            setWaPhone(clean.startsWith("0") ? `+94${clean.slice(1)}` : clean);
+            const cleaned = sanitizePhoneInput(e.target.value);
+            setClientPhone(cleaned);
+            setWaPhone(cleaned.startsWith("0") ? `+94${cleaned.slice(1)}` : cleaned ? `+94${cleaned}` : "+94");
           }}
-          placeholder="077 123 4567 or +94..."
+          placeholder="e.g. 0711415147 or 711415147"
           leftElement={<Phone className="size-3.5 text-slate-400" />}
           className="rounded-xl border-slate-200 py-2 text-xs font-medium text-slate-900 focus:border-primary focus:ring-1 focus:ring-primary"
         />

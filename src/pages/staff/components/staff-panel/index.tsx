@@ -5,6 +5,7 @@ import { Button } from "../../../../components/button";
 import { Input } from "../../../../components/input";
 import { Select } from "../../../../components/select";
 import { staffService } from "../../../../services/staff.service";
+import { getSriLankanPhoneError, sanitizePhoneInput } from "../../../../helpers/phone.helper";
 import type {
   StaffMember,
   StaffFormData,
@@ -66,6 +67,7 @@ function StaffForm({
     initialValues.specialties.join(", "),
   );
   const [showPassword, setShowPassword] = useState(false);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   const [dynamicRoles, setDynamicRoles] = useState<{ value: StaffRole; label: string }[]>(roleOptions);
 
@@ -111,7 +113,13 @@ function StaffForm({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.phone.trim()) return;
+    if (!formData.name.trim()) return;
+    const phoneErr = getSriLankanPhoneError(formData.phone, true);
+    if (phoneErr) {
+      setPhoneError(phoneErr);
+      return;
+    }
+    setPhoneError(null);
 
     const parsedSpecialties = specialtiesInput
       .split(",")
@@ -175,13 +183,17 @@ function StaffForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Input
           type="tel"
+          inputMode="numeric"
+          maxLength={10}
           required
           label="Phone Number *"
-          placeholder="e.g. +1 (555) 234-5678"
+          placeholder="e.g. 0711415147 or 711415147"
           value={formData.phone}
-          onChange={(e) =>
-            setFormData({ ...formData, phone: e.target.value })
-          }
+          error={phoneError || undefined}
+          onChange={(e) => {
+            if (phoneError) setPhoneError(null);
+            setFormData({ ...formData, phone: sanitizePhoneInput(e.target.value) });
+          }}
           className="h-10 rounded-lg border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-primary focus:ring-primary/20 bg-white"
         />
 

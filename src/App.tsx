@@ -238,7 +238,7 @@ function AppContent() {
         onPosClick: () => navigate(ROUTES.CHECKOUT, { state: { fresh: true, timestamp: Date.now() } }),
       }}
     >
-      <AppRoutes />
+      <AppRoutes key={user?.salonId || user?.userId || "anon"} />
     </MainLayout>
   );
 }

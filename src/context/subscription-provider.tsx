@@ -10,7 +10,8 @@ import { useAuth } from "./use-auth";
 const CACHE_KEY = "salora_active_subscription";
 
 export function SubscriptionProvider({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const tenantKey = user?.salonId || user?.userId || "";
   const [loading, setLoading] = useState(true);
   const [subscription, setSubscription] = useState<CurrentSubscription | null>(() => {
     try {
@@ -63,11 +64,16 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isAuthenticated) {
+      setSubscription(null);
+      setActivePlan(null);
+      setPlans([]);
       setLoading(false);
       return;
     }
+    setSubscription(null);
+    setActivePlan(null);
     fetchSubscription();
-  }, [fetchSubscription, isAuthenticated]);
+  }, [fetchSubscription, isAuthenticated, tenantKey]);
 
   const hasFeature = useCallback(
     (keyword: string): boolean => {
@@ -89,7 +95,10 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
         return hasFeature("pos") || hasFeature("terminal") || hasFeature("checkout");
       }
       if (target.includes("service")) return hasFeature("service");
-      if (target.includes("product") || target.includes("order")) {
+      if (target.includes("order")) {
+        return hasFeature("web order");
+      }
+      if (target.includes("product")) {
         return hasFeature("product") || hasFeature("inventory");
       }
       if (target.includes("customer")) return hasFeature("customer") || hasFeature("client");

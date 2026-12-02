@@ -5,6 +5,32 @@ import type { AuthUser } from "../interface/auth.types";
 const AUTH_STORAGE_KEY = "salon_pos_user";
 const TOKEN_STORAGE_KEY = "salon_pos_token";
 
+function clearTenantSessionStorage() {
+  localStorage.removeItem(AUTH_STORAGE_KEY);
+  localStorage.removeItem(TOKEN_STORAGE_KEY);
+  localStorage.removeItem("salora_active_subscription");
+  sessionStorage.removeItem(AUTH_STORAGE_KEY);
+  sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+
+  // Remove all tenant-scoped cached settings, notifications, and invoice snapshots
+  // while preserving UI language preference ("salon_pos_lng").
+  const keysToRemove: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key || key === "salon_pos_lng") continue;
+    if (
+      key.startsWith("sribees_") ||
+      key.startsWith("salora_") ||
+      key.startsWith("invoice_")
+    ) {
+      keysToRemove.push(key);
+    }
+  }
+  for (const key of keysToRemove) {
+    localStorage.removeItem(key);
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(() => {
     try {
@@ -26,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const login = (userData: AuthUser, authToken?: string, rememberMe = true) => {
+    clearTenantSessionStorage();
     setUser(userData);
     const serialized = JSON.stringify(userData);
 
@@ -49,11 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null);
     setToken(null);
-    localStorage.removeItem(AUTH_STORAGE_KEY);
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
-    localStorage.removeItem("salora_active_subscription");
-    sessionStorage.removeItem(AUTH_STORAGE_KEY);
-    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    clearTenantSessionStorage();
     if ("caches" in window) {
       caches.keys().then((names) => {
         names.forEach((name) => caches.delete(name));
