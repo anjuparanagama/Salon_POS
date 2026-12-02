@@ -89,6 +89,10 @@ export type DashboardSummaryDto = {
   customers: number;
   payments: number;
   sold_products: number;
+  revenue_change_pct?: number;
+  appointments_change_pct?: number;
+  customers_change_pct?: number;
+  sold_products_change_pct?: number;
 };
 
 export type DateOrderPointDto = {

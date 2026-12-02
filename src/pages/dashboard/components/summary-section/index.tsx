@@ -57,21 +57,25 @@ export function SummarySection() {
                     {card.value}
                   </p>
 
-                  <div className="mt-2 sm:mt-3">
+                  <div className="mt-2 sm:mt-3 flex flex-wrap items-center gap-1.5">
                     <span className="inline-flex items-center rounded-md bg-black/20 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-white/95 backdrop-blur-xs whitespace-nowrap truncate max-w-full">
                       Total Count : {card.count.toLocaleString()}
+                    </span>
+                    <span className="text-[9px] sm:text-[10px] font-medium text-white/80 whitespace-nowrap">
+                      {card.subtitle}
                     </span>
                   </div>
                 </div>
 
-                {/* Right Column: Circular Gauge with Percentage */}
+                {/* Right Column: Circular Gauge with Period-over-Period % */}
                 <div
                   role="img"
-                  aria-label={`${card.title} rate ${card.percentage}%`}
+                  aria-label={`${card.title} ${card.change} ${card.subtitle}`}
+                  title={`${card.change} ${card.subtitle}`}
                   className="relative my-auto flex size-10 sm:size-14 shrink-0 items-center justify-center rounded-full border-[3px] sm:border-[5px] border-black/20 bg-black/5 shadow-inner"
                 >
                   <span className="text-[10px] sm:text-xs font-bold text-white drop-shadow-xs">
-                    {card.percentage}%
+                    {card.change}
                   </span>
                 </div>
               </div>

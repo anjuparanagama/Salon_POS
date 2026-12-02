@@ -86,53 +86,63 @@ export function mapSummaryDtoToCards(
       ? Math.round((activeApts / totalApts) * 100)
       : 0;
 
+  const formatSignedPct = (pct?: number) => {
+    const val = Math.round(pct ?? 0);
+    return val > 0 ? `+${val}%` : `${val}%`;
+  };
+
+  const revPct = dto.revenue_change_pct ?? 0;
+  const aptPct = dto.appointments_change_pct ?? appointmentPercentage;
+  const custPct = dto.customers_change_pct ?? 0;
+  const prodPct = dto.sold_products_change_pct ?? 0;
+
   return [
     {
       id: "revenues",
       title: "Revenues",
       value: formatPrice(dto.revenue, { space: true }),
-      change: dto.revenue > 0 ? "+100%" : "0%",
-      isPositive: dto.revenue > 0,
+      change: formatSignedPct(revPct),
+      isPositive: revPct >= 0,
       subtitle,
       icon: DollarSign,
       count: dto.payments,
-      percentage: dto.revenue > 0 ? Math.min(100, Math.round((dto.revenue / 50000) * 100)) : 0,
+      percentage: revPct,
       gradientClass: "from-blue-600 via-blue-500 to-sky-500",
     },
     {
       id: "appointments",
       title: "Appointments",
       value: dto.appointments.toLocaleString(),
-      change: `${appointmentPercentage}%`,
-      isPositive: appointmentPercentage >= 50,
+      change: formatSignedPct(aptPct),
+      isPositive: aptPct >= 0,
       subtitle,
       icon: CalendarDays,
       count: dto.appointments,
-      percentage: appointmentPercentage,
+      percentage: aptPct,
       gradientClass: "from-amber-600 via-orange-500 to-amber-500",
     },
     {
       id: "customers",
       title: "Customers",
       value: dto.customers.toLocaleString(),
-      change: dto.customers > 0 ? "+100%" : "0%",
-      isPositive: dto.customers > 0,
+      change: formatSignedPct(custPct),
+      isPositive: custPct >= 0,
       subtitle,
       icon: Users,
       count: dto.customers,
-      percentage: dto.customers > 0 ? Math.min(100, Math.round((dto.customers / 20) * 100)) : 0,
+      percentage: custPct,
       gradientClass: "from-lime-700 via-green-600 to-emerald-500",
     },
     {
       id: "sold_products",
       title: "Sold Products",
       value: dto.sold_products.toLocaleString(),
-      change: dto.sold_products > 0 ? "+100%" : "0%",
-      isPositive: dto.sold_products > 0,
+      change: formatSignedPct(prodPct),
+      isPositive: prodPct >= 0,
       subtitle,
       icon: PackageCheck,
       count: dto.sold_products,
-      percentage: dto.sold_products > 0 ? Math.min(100, Math.round((dto.sold_products / 20) * 100)) : 0,
+      percentage: prodPct,
       gradientClass: "from-rose-950 via-rose-800 to-red-600",
     },
   ];
