@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import {
   Activity,
   CheckCircle2,
@@ -97,10 +97,13 @@ function formatOrderDateTime(value?: string | null): string {
 
 export function Orders() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const urlQuery = searchParams.get("q") || "";
+  const urlViewId = searchParams.get("viewId") || "";
   const [orders, setOrders] = useState<WebProductOrder[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(urlQuery);
   const [searchField, setSearchField] = useState<OrderSearchField>("all");
   const [statusFilter, setStatusFilter] = useState<OrderStatusFilter>("all");
   const [page, setPage] = useState(1);
@@ -139,6 +142,19 @@ export function Orders() {
   useEffect(() => {
     void fetchOrders();
   }, [fetchOrders]);
+
+  useEffect(() => {
+    if (urlQuery) {
+      setSearch(urlQuery);
+      setPage(1);
+    }
+  }, [urlQuery]);
+
+  useEffect(() => {
+    if (!urlViewId || orders.length === 0) return;
+    const found = orders.find((o) => o.id === urlViewId);
+    if (found) setSelectedOrder(found);
+  }, [urlViewId, orders]);
 
   const handleStatusChange = async (
     order: WebProductOrder,

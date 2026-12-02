@@ -25,6 +25,8 @@ export type Customer = {
   totalSpent: number;
   lastVisit: string | null; // YYYY-MM-DD
   serviceHistory?: ServiceHistoryItem[];
+  alternateNames?: string[];
+  mergedCount?: number;
   createdAt: string;
 };
 

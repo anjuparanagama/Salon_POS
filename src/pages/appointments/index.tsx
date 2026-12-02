@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import Pagination from "../../components/pagination";
@@ -14,6 +14,7 @@ import { useAppointments } from "../../hooks/appointments";
 import { servicesService } from "../../services/services.service";
 import { staffService } from "../../services/staff.service";
 import { registerStaff, registerService } from "../../services/appointments.service";
+import { formatCleanPhone } from "../../helpers/phone.helper";
 
 import AppointmentStats from "./components/appointment-stats";
 import AppointmentFilters from "./components/appointment-filters";
@@ -28,6 +29,9 @@ import { Button } from "../../components/button";
 
 export function Appointments() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const urlQuery = searchParams.get("q") || "";
+  const urlViewId = searchParams.get("viewId") || "";
   const { t } = useTranslation(["appointments", "common"]);
   const {
     appointments,
@@ -139,12 +143,27 @@ export function Appointments() {
   const todayStr = useMemo(() => new Date().toISOString().split("T")[0], []);
 
   const [filters, setFilters] = useState<AppointmentFilterState>({
-    search: "",
-    searchField: "id",
+    search: urlQuery,
+    searchField: urlQuery ? "all" : "id",
     status: "all",
     staff: "all",
     date: "",
   });
+
+  useEffect(() => {
+    if (urlQuery) {
+      setFilters((prev) => ({ ...prev, search: urlQuery, searchField: "all" }));
+      setCurrentPage(1);
+    }
+  }, [urlQuery]);
+
+  useEffect(() => {
+    if (!urlViewId || appointments.length === 0) return;
+    const target = appointments.find((a) => a.id === urlViewId);
+    if (target) {
+      setViewingAppointment(target);
+    }
+  }, [urlViewId, appointments]);
 
   const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
@@ -194,11 +213,15 @@ export function Appointments() {
   };
 
   const handleSaveAppointment = async (data: AppointmentFormData) => {
+    const cleanPayload: AppointmentFormData = {
+      ...data,
+      clientPhone: formatCleanPhone(data.clientPhone),
+    };
     if (editingAppointment) {
-      await updateAppointment(editingAppointment.id, data);
+      await updateAppointment(editingAppointment.id, cleanPayload);
       setEditingAppointment(null);
     } else {
-      await createAppointment(data);
+      await createAppointment(cleanPayload);
     }
   };
 

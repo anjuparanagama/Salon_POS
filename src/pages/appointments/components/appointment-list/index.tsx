@@ -4,6 +4,7 @@ import { EmptyState } from "../../../../components/empty-state";
 import type { Appointment, AppointmentStatus } from "../../../../interface/appointment.types";
 import { formatPrice } from "../../../../helpers/price.helper";
 import { formatAppointmentId } from "../../../../helpers/format-id.helper";
+import { isFutureAppointmentDate } from "../../../../helpers/date.helper";
 import { Button } from "../../../../components/button";
 
 export type AppointmentListProps = {
@@ -239,16 +240,29 @@ export function AppointmentList({
                         </Button>
                       )}
 
-                      {(apt.status === "confirmed" || apt.status === "in_progress") && !apt.hasInvoice && (
-                        <Button
-                          type="button"
-                          onClick={() => onCheckout?.(apt)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-xs font-semibold text-white shadow-2xs hover:bg-primary-dark active:scale-95 transition"
-                        >
-                          <CreditCard className="size-3" />
-                          <span>Checkout</span>
-                        </Button>
-                      )}
+                      {(apt.status === "confirmed" || apt.status === "in_progress") && !apt.hasInvoice && (() => {
+                        const isFuture = isFutureAppointmentDate(apt.date);
+                        return (
+                          <Button
+                            type="button"
+                            disabled={isFuture}
+                            onClick={() => !isFuture && onCheckout?.(apt)}
+                            title={
+                              isFuture
+                                ? `Scheduled for ${apt.date} — Reschedule to today to checkout`
+                                : "Unified POS Checkout"
+                            }
+                            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                              isFuture
+                                ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                                : "bg-primary text-white shadow-2xs hover:bg-primary-dark active:scale-95 cursor-pointer"
+                            }`}
+                          >
+                            <CreditCard className="size-3" />
+                            <span>Checkout</span>
+                          </Button>
+                        );
+                      })()}
 
                       {(apt.status === "completed" || apt.hasInvoice) && (
                         <Button
@@ -472,20 +486,32 @@ export function AppointmentList({
                         </Button>
                       )}
 
-                      {/* 2. Active Unpaid Appointments -> Checkout Button (Only if NOT completed & NO invoice) */}
+                      {/* 2. Active Unpaid Appointments -> Checkout Button (Locked for future dates) */}
                       {(apt.status === "confirmed" || apt.status === "in_progress") &&
-                        !apt.hasInvoice && (
-                          <Button
-                            type="button"
-                            onClick={() => onCheckout?.(apt)}
-                            title="Unified POS Checkout"
-                            aria-label="Unified POS Checkout"
-                            className="inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 text-xs font-semibold text-white shadow-2xs hover:bg-primary-dark transition cursor-pointer"
-                          >
-                            <CreditCard className="size-3" />
-                            <span>Checkout</span>
-                          </Button>
-                        )}
+                        !apt.hasInvoice && (() => {
+                          const isFuture = isFutureAppointmentDate(apt.date);
+                          return (
+                            <Button
+                              type="button"
+                              disabled={isFuture}
+                              onClick={() => !isFuture && onCheckout?.(apt)}
+                              title={
+                                isFuture
+                                  ? `Scheduled for ${apt.date} — Reschedule to today to checkout`
+                                  : "Unified POS Checkout"
+                              }
+                              aria-label="Unified POS Checkout"
+                              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${
+                                isFuture
+                                  ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                                  : "bg-primary text-white shadow-2xs hover:bg-primary-dark cursor-pointer"
+                              }`}
+                            >
+                              <CreditCard className="size-3" />
+                              <span>Checkout</span>
+                            </Button>
+                          );
+                        })()}
 
                       {/* 3. Completed or Invoiced Appointments -> Show Print / Share Bill */}
                       {(apt.status === "completed" || apt.hasInvoice) && (

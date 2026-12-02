@@ -14,6 +14,7 @@ import {
 import type { Appointment, AppointmentStatus } from "../../../../interface/appointment.types";
 import { formatPrice } from "../../../../helpers/price.helper";
 import { formatAppointmentId } from "../../../../helpers/format-id.helper";
+import { isFutureAppointmentDate } from "../../../../helpers/date.helper";
 import { Button } from "../../../../components/button";
 
 export type AppointmentCalendarProps = {
@@ -362,16 +363,29 @@ export function AppointmentCalendar({
                         <span>Approve</span>
                       </Button>
                     )}
-                    {(apt.status === "confirmed" || apt.status === "in_progress") && !apt.hasInvoice && (
-                      <Button
-                        type="button"
-                        onClick={() => onCheckout(apt)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-primary hover:bg-primary-dark px-2.5 py-1 text-[10px] font-semibold text-white cursor-pointer"
-                      >
-                        <CreditCard className="size-3" />
-                        <span>Checkout</span>
-                      </Button>
-                    )}
+                    {(apt.status === "confirmed" || apt.status === "in_progress") && !apt.hasInvoice && (() => {
+                      const isFuture = isFutureAppointmentDate(apt.date);
+                      return (
+                        <Button
+                          type="button"
+                          disabled={isFuture}
+                          onClick={() => !isFuture && onCheckout(apt)}
+                          title={
+                            isFuture
+                              ? `Scheduled for ${apt.date} — Reschedule to today to checkout`
+                              : "Unified POS Checkout"
+                          }
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px] font-semibold ${
+                            isFuture
+                              ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                              : "bg-primary hover:bg-primary-dark text-white cursor-pointer"
+                          }`}
+                        >
+                          <CreditCard className="size-3" />
+                          <span>Checkout</span>
+                        </Button>
+                      );
+                    })()}
                     {(apt.status === "completed" || apt.hasInvoice) && (
                       <button
                         type="button"

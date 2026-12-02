@@ -76,6 +76,11 @@ export function CustomerList({
                     <div className="font-semibold text-slate-900 text-xs truncate">
                       {customer.name}
                     </div>
+                    {customer.alternateNames && customer.alternateNames.length > 0 && (
+                      <div className="text-[10px] text-slate-400 truncate">
+                        Also: {customer.alternateNames.join(", ")}
+                      </div>
+                    )}
                     <span
                       className={`inline-flex items-center rounded-full border px-2 py-0.2 text-[9px] font-medium ${genderTag.bg}`}
                     >
@@ -207,8 +212,16 @@ export function CustomerList({
                           {getInitials(customer.name)}
                         </div>
                         <div>
-                          <div className="font-semibold text-slate-900 flex items-center gap-1.5">
+                          <div className="font-semibold text-slate-900 flex items-center gap-1.5 flex-wrap">
                             <span>{customer.name}</span>
+                            {customer.alternateNames && customer.alternateNames.length > 0 && (
+                              <span
+                                className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200/80 px-1.5 py-0.2 text-[10px] font-medium text-amber-700"
+                                title={`Also recorded as: ${customer.alternateNames.join(", ")}`}
+                              >
+                                Also: {customer.alternateNames.join(", ")}
+                              </span>
+                            )}
                           </div>
                           <div className="mt-0.5">
                             <span

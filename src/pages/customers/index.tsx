@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { UserPlus, RefreshCw, AlertCircle } from "lucide-react";
 import Pagination from "../../components/pagination";
@@ -6,7 +7,9 @@ import type {
   Customer,
   CustomerFilterState,
   CustomerFormData,
+  CustomerStats as CustomerStatsType,
 } from "../../interface/customer.types";
+import { formatCleanPhone, normalizePhoneKey } from "../../helpers/phone.helper";
 
 import CustomerStats from "./components/customer-stats";
 import CustomerFilters from "./components/customer-filters";
@@ -20,13 +23,22 @@ import { useConfirmationModal } from "../../components/confirmation-modal";
 
 export function Customers() {
   const { t } = useTranslation(["common"]);
+  const [searchParams] = useSearchParams();
+  const urlQuery = searchParams.get("q") || "";
 
   const [filters, setFilters] = useState<CustomerFilterState>({
-    search: "",
-    searchField: "name",
+    search: urlQuery,
+    searchField: urlQuery ? "all" : "name",
     gender: "all",
     sortBy: "recent",
   });
+
+  useEffect(() => {
+    if (urlQuery) {
+      setFilters((prev) => ({ ...prev, search: urlQuery, searchField: "all" }));
+      setCurrentPage(1);
+    }
+  }, [urlQuery]);
 
   const [pageSize, setPageSize] = useState<number>(10);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -108,13 +120,19 @@ export function Customers() {
   };
 
   const handleSaveCustomer = async (data: CustomerFormData) => {
+    const cleanData: CustomerFormData = {
+      ...data,
+      name: data.name.trim(),
+      phone: formatCleanPhone(data.phone),
+      email: data.email.trim(),
+    };
     setActionError(null);
     setIsSubmitting(true);
     try {
       if (editingCustomer) {
-        await updateCustomer(editingCustomer.id, data);
+        await updateCustomer(editingCustomer.id, cleanData);
       } else {
-        await createCustomer(data);
+        await createCustomer(cleanData);
       }
       setIsPanelOpen(false);
     } catch (err: any) {
@@ -124,24 +142,107 @@ export function Customers() {
     }
   };
 
-  // Filter and sort customers
+  // Group/categorize customers by normalized mobile number so duplicate records merge cleanly
+  const groupedCustomers = useMemo(() => {
+    const groups = new Map<string, Customer[]>();
+    for (const c of customers) {
+      const key = normalizePhoneKey(c.phone) || `id:${c.id}`;
+      const list = groups.get(key) || [];
+      list.push(c);
+      groups.set(key, list);
+    }
+
+    const merged: Customer[] = [];
+    for (const group of groups.values()) {
+      if (group.length === 1) {
+        merged.push(group[0]);
+        continue;
+      }
+
+      // Pick primary record: highest totalVisits, then latest lastVisit, then earliest createdAt
+      const sorted = [...group].sort((a, b) => {
+        if (b.totalVisits !== a.totalVisits) return b.totalVisits - a.totalVisits;
+        const tA = a.lastVisit ? new Date(a.lastVisit).getTime() : 0;
+        const tB = b.lastVisit ? new Date(b.lastVisit).getTime() : 0;
+        return tB - tA;
+      });
+      const primary = sorted[0];
+
+      const totalVisits = group.reduce((sum, r) => sum + (r.totalVisits || 0), 0);
+      const totalSpent = group.reduce((sum, r) => sum + (r.totalSpent || 0), 0);
+      const latestVisit = group
+        .map((r) => r.lastVisit)
+        .filter((d): d is string => Boolean(d))
+        .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0] ?? null;
+
+      const primaryNameNorm = primary.name.trim().toLowerCase();
+      const altNamesMap = new Map<string, string>();
+      for (const r of group) {
+        const trimmed = r.name.trim();
+        const norm = trimmed.toLowerCase();
+        if (trimmed && norm !== primaryNameNorm && !altNamesMap.has(norm)) {
+          altNamesMap.set(norm, trimmed);
+        }
+      }
+
+      const bestEmail = primary.email || group.find((r) => r.email)?.email || "";
+      const mergedHistory = group.flatMap((r) => r.serviceHistory || []);
+
+      merged.push({
+        ...primary,
+        phone: formatCleanPhone(primary.phone) || primary.phone,
+        email: bestEmail,
+        totalVisits,
+        totalSpent,
+        lastVisit: latestVisit,
+        serviceHistory: mergedHistory.length > 0 ? mergedHistory : primary.serviceHistory,
+        alternateNames: Array.from(altNamesMap.values()),
+        mergedCount: group.length,
+      });
+    }
+    return merged;
+  }, [customers]);
+
+  const groupedStats: CustomerStatsType = useMemo(() => {
+    const totalCustomers = groupedCustomers.length;
+    const totalVisits = groupedCustomers.reduce((sum, c) => sum + (c.totalVisits || 0), 0);
+    const totalRevenue = groupedCustomers.reduce((sum, c) => sum + (c.totalSpent || 0), 0);
+    return {
+      totalCustomers,
+      totalVisits: totalVisits || stats.totalVisits,
+      totalRevenue: totalRevenue || stats.totalRevenue,
+      avgSpendPerCustomer: totalCustomers > 0 ? totalRevenue / totalCustomers : 0,
+    };
+  }, [groupedCustomers, stats.totalVisits, stats.totalRevenue]);
+
+  // Filter and sort grouped customers
   const filteredCustomers = useMemo(() => {
-    return customers
+    return groupedCustomers
       .filter((c) => {
         if (filters.search.trim()) {
           const query = filters.search.toLowerCase().trim();
+          const normQueryPhone = normalizePhoneKey(query);
+          const normCustPhone = normalizePhoneKey(c.phone);
           const searchField = filters.searchField || "name";
+          const altMatch = (c.alternateNames || []).some((n) =>
+            n.toLowerCase().includes(query)
+          );
 
           if (searchField === "name") {
-            if (!c.name.toLowerCase().includes(query)) return false;
+            if (!c.name.toLowerCase().includes(query) && !altMatch) return false;
           } else if (searchField === "phone") {
-            if (!c.phone.toLowerCase().includes(query)) return false;
+            const phoneMatches =
+              c.phone.toLowerCase().includes(query) ||
+              (normQueryPhone.length >= 3 && normCustPhone.includes(normQueryPhone));
+            if (!phoneMatches) return false;
           } else if (searchField === "email") {
             if (!c.email.toLowerCase().includes(query)) return false;
           } else {
             // "all"
-            const matchesName = c.name.toLowerCase().includes(query);
-            const matchesPhone = c.phone.toLowerCase().includes(query);
+            const matchesName = c.name.toLowerCase().includes(query) || altMatch;
+            const matchesPhone =
+              c.phone.toLowerCase().includes(query) ||
+              (normQueryPhone.length >= 3 && normCustPhone.includes(normQueryPhone));
             const matchesEmail = c.email.toLowerCase().includes(query);
             if (!matchesName && !matchesPhone && !matchesEmail) return false;
           }
@@ -162,7 +263,7 @@ export function Customers() {
         const timeB = b.lastVisit ? new Date(b.lastVisit).getTime() : 0;
         return timeB - timeA;
       });
-  }, [customers, filters]);
+  }, [groupedCustomers, filters]);
 
   // Paginated customers slice
   const paginatedCustomers = useMemo(() => {
@@ -247,7 +348,7 @@ export function Customers() {
       )}
 
       {/* KPI Stats */}
-      <CustomerStats stats={stats} isLoading={isLoading} />
+      <CustomerStats stats={groupedStats} isLoading={isLoading} />
 
       {/* Filters Bar (Exact Appointment Page Pattern) */}
       <CustomerFilters

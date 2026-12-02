@@ -18,6 +18,8 @@ import {
 } from "../../services/checkout.service";
 import { ROUTES } from "../../routes/sidebar.routes";
 import { formatPrice } from "../../helpers/price.helper";
+import { formatCleanPhone } from "../../helpers/phone.helper";
+import { isFutureAppointmentDate } from "../../helpers/date.helper";
 import { useCheckoutCart } from "./use-checkout-cart";
 import { useCheckoutWhatsApp } from "./use-checkout-whatsapp";
 
@@ -126,6 +128,13 @@ export function useCheckout() {
   const bindAppointment = (apt: Appointment) => {
     if (apt.status === "completed" || apt.hasInvoice) {
       setErrorMsg("This appointment has already been checked out and paid. It cannot be checked out again.");
+      setSelectedAppointment(null);
+      return;
+    }
+    if (isFutureAppointmentDate(apt.date)) {
+      setErrorMsg(
+        `This appointment is scheduled for ${apt.date}. Please reschedule it to today before checking out.`
+      );
       setSelectedAppointment(null);
       return;
     }
@@ -278,7 +287,7 @@ export function useCheckout() {
         order_id: selectedOrder ? selectedOrder.id : undefined,
         customer_id: selectedOrder?.customer_id || undefined,
         customer_name: clientName.trim() || undefined,
-        customer_phone: clientPhone.trim() || undefined,
+        customer_phone: formatCleanPhone(clientPhone) || undefined,
         include_appointment_services: includeApptServices,
         additional_services: additionalServices.map((s) => ({
           service_id: s.id,

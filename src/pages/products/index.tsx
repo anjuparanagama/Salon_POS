@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import {
   Plus,
   Share2,
@@ -38,6 +39,8 @@ const defaultCategories = [
 ];
 
 export function Products() {
+  const [searchParams] = useSearchParams();
+  const urlQuery = searchParams.get("q") || "";
   const {
     products,
     categories: apiCategories,
@@ -78,14 +81,21 @@ export function Products() {
 
   // Filters State
   const [filters, setFilters] = useState<ProductFilterState>({
-    search: "",
-    searchField: "name",
+    search: urlQuery,
+    searchField: urlQuery ? "all" : "name",
     category: "all",
     brand: "all",
     stockStatus: "all",
     status: "all",
     sortBy: "name",
   });
+
+  useEffect(() => {
+    if (urlQuery) {
+      setFilters((prev) => ({ ...prev, search: urlQuery, searchField: "all" }));
+      setCurrentPage(1);
+    }
+  }, [urlQuery]);
 
   const [pageSize, setPageSize] = useState<number>(10);
   const [currentPage, setCurrentPage] = useState<number>(1);

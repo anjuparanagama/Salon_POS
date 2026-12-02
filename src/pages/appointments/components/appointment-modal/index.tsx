@@ -3,6 +3,7 @@ import { Plus, X, AlertCircle } from "lucide-react";
 import SidePanel from "../../../../components/side-panel";
 import { Button } from "../../../../components/button";
 import { Input } from "../../../../components/input";
+import TimePicker from "../../../../components/time-picker";
 import type {
   Appointment,
   AppointmentFormData,
@@ -430,15 +431,11 @@ function AppointmentForm({
           className="border-slate-200 px-3 py-2 text-slate-900 focus:border-primary focus:ring-primary/20 bg-white"
         />
 
-        <Input
-          type="text"
+        <TimePicker
           required
           label="Time *"
-          labelClassName="block mb-0 font-medium text-slate-700"
-          placeholder="e.g. 10:00 AM"
           value={formData.time}
-          onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-          className="border-slate-200 px-3 py-2 text-slate-900 focus:border-primary focus:ring-primary/20 bg-white"
+          onChange={(time) => setFormData({ ...formData, time })}
         />
       </div>
 
@@ -527,7 +524,7 @@ export function AppointmentModal({
         staffId: staffMembers?.find((s) => s.name === (staffList[0] ?? ""))?.id,
         staffName: staffList[0] ?? "",
         date: new Date().toISOString().split("T")[0],
-        time: "12:00 AM",
+        time: "10:00 AM",
         durationMinutes: 0,
         price: 0,
         notes: "",

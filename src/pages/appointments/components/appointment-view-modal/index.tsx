@@ -6,6 +6,7 @@ import type {
 } from "../../../../interface/appointment.types";
 import { formatPrice } from "../../../../helpers/price.helper";
 import { formatAppointmentId } from "../../../../helpers/format-id.helper";
+import { isFutureAppointmentDate } from "../../../../helpers/date.helper";
 import { Button } from "../../../../components/button";
 
 export type AppointmentViewModalProps = {
@@ -140,18 +141,32 @@ export function AppointmentViewModal({
             !appointment.hasInvoice &&
             (appointment.status === "confirmed" || appointment.status === "in_progress") && (
               <>
-                {onCheckout && (
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onCheckout(appointment);
-                    }}
-                    className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark transition cursor-pointer"
-                  >
-                    Checkout & Bill
-                  </Button>
-                )}
+                {onCheckout && (() => {
+                  const isFuture = isFutureAppointmentDate(appointment.date);
+                  return (
+                    <Button
+                      type="button"
+                      disabled={isFuture}
+                      title={
+                        isFuture
+                          ? `Scheduled for ${appointment.date} — Reschedule to today to checkout`
+                          : "Checkout & Bill"
+                      }
+                      onClick={() => {
+                        if (isFuture) return;
+                        onClose();
+                        onCheckout(appointment);
+                      }}
+                      className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                        isFuture
+                          ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                          : "bg-primary text-white shadow-xs hover:bg-primary-dark cursor-pointer"
+                      }`}
+                    >
+                      {isFuture ? `Scheduled (${appointment.date})` : "Checkout & Bill"}
+                    </Button>
+                  );
+                })()}
                 {onEdit && (
                   <Button
                     type="button"
