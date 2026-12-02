@@ -12,10 +12,13 @@ export interface WebOrderItem {
 export interface WebProductOrder {
   id: string;
   order_number: string;
+  customer_id?: string | null;
   customer_name: string;
   customer_phone: string;
+  customer_email?: string | null;
   total_amount: number;
   status: string;
+  notes?: string | null;
   items_count: number;
   items: WebOrderItem[];
   created_at: string | null;
@@ -43,6 +46,11 @@ export const ordersService = {
     const qs = query.toString();
     const url = qs ? `${API_ENDPOINTS.ORDERS.LIST}?${qs}` : API_ENDPOINTS.ORDERS.LIST;
     const res = await apiClient.get<WebOrderListResponse>(url);
+    return res.data;
+  },
+
+  async getOrderByRef(orderRef: string): Promise<WebProductOrder> {
+    const res = await apiClient.get<WebProductOrder>(API_ENDPOINTS.ORDERS.BY_REF(orderRef));
     return res.data;
   },
 

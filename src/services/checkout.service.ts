@@ -25,6 +25,7 @@ export interface CheckoutProductItemPayload {
 
 export interface UnifiedCheckoutPayload {
   appointment_id?: string;
+  order_id?: string;
   customer_id?: string;
   customer_name?: string;
   customer_phone?: string;

@@ -11,6 +11,7 @@ import { servicesService } from "../../services/services.service";
 import { toast } from "../../components/toast";
 import { productsService } from "../../services/products.service";
 import { appointmentsService } from "../../services/appointments.service";
+import { ordersService, type WebProductOrder } from "../../services/orders.service";
 import {
   checkoutService,
   type InvoiceDetailResponse,
@@ -25,6 +26,7 @@ export function useCheckout() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const targetAppointmentId = searchParams.get("appointmentId") || searchParams.get("id");
+  const targetOrderRef = searchParams.get("orderRef") || searchParams.get("orderNumber");
 
   // Catalog State
   const [catalogServices, setCatalogServices] = useState<CatalogServiceItem[]>([]);
@@ -32,9 +34,12 @@ export function useCheckout() {
   const [recentAppointments, setRecentAppointments] = useState<Appointment[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
-  // Active Appointment
+  // Active Appointment or Web Order
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(
     (location.state as any)?.appointment || null
+  );
+  const [selectedOrder, setSelectedOrder] = useState<WebProductOrder | null>(
+    (location.state as any)?.order || null
   );
 
   // Search & Filter State
@@ -133,6 +138,47 @@ export function useCheckout() {
     setErrorMsg(null);
   };
 
+  const bindOrder = (order: WebProductOrder, loadedProducts: Product[]) => {
+    const statusLower = (order.status || "").toLowerCase();
+    if (statusLower === "completed") {
+      setErrorMsg(`Web Order #${order.order_number} has already been checked out and completed.`);
+      setSelectedOrder(null);
+      return;
+    }
+    if (statusLower === "cancelled") {
+      setErrorMsg(`Web Order #${order.order_number} was cancelled and cannot be checked out.`);
+      setSelectedOrder(null);
+      return;
+    }
+
+    setSelectedAppointment(null);
+    setSelectedOrder(order);
+    setClientName(order.customer_name || "");
+    setClientPhone(order.customer_phone || "");
+    const cleanPhone = (order.customer_phone || "").replace(/[^\d+]/g, "");
+    setWaPhone(cleanPhone.startsWith("0") ? `+94${cleanPhone.slice(1)}` : cleanPhone || "+94");
+    setNotes(
+      order.notes?.trim()
+        ? `Web Order #${order.order_number} · ${order.notes.trim()}`
+        : `Web Order #${order.order_number}`
+    );
+
+    const mappedProducts = (order.items || []).map((item) => {
+      const matched = loadedProducts.find((p) => p.id === item.product_id);
+      return {
+        id: item.product_id,
+        name: item.product_name,
+        price: Number(item.unit_price || matched?.sellingPrice || 0),
+        quantity: Number(item.quantity || 1),
+        sku: matched?.sku || "",
+        stock: matched?.stock ?? 999,
+      };
+    });
+    setCartProducts(mappedProducts);
+    setCatalogTab("products");
+    setErrorMsg(null);
+  };
+
   // Initial Data Fetch
   useEffect(() => {
     let isMounted = true;
@@ -147,8 +193,9 @@ export function useCheckout() {
 
         if (!isMounted) return;
 
+        const activeProducts = prods.items.filter((p) => p.status === "active");
         setCatalogServices(svcs.filter((s) => s.isActive));
-        setCatalogProducts(prods.items.filter((p) => p.status === "active"));
+        setCatalogProducts(activeProducts);
         setRecentAppointments((aptsRes.items || []).filter((a) => a.status !== "completed" && !a.hasInvoice));
 
         if (targetAppointmentId) {
@@ -167,6 +214,17 @@ export function useCheckout() {
           }
         } else if ((location.state as any)?.appointment) {
           bindAppointment((location.state as any).appointment);
+        } else if ((location.state as any)?.order) {
+          bindOrder((location.state as any).order, activeProducts);
+        } else if (targetOrderRef) {
+          try {
+            const loadedOrder = await ordersService.getOrderByRef(targetOrderRef);
+            if (loadedOrder && isMounted) {
+              bindOrder(loadedOrder, activeProducts);
+            }
+          } catch (err) {
+            console.warn("Could not load web order by ref:", err);
+          }
         }
       } catch (err) {
         console.error("Failed loading POS catalog:", err);
@@ -179,7 +237,7 @@ export function useCheckout() {
     return () => {
       isMounted = false;
     };
-  }, [targetAppointmentId]);
+  }, [targetAppointmentId, targetOrderRef]);
 
   // Reset to fresh walk-in sale when POS Terminal button in top header is clicked
   useEffect(() => {
@@ -191,6 +249,7 @@ export function useCheckout() {
   // Switch / reset to walk-in sale
   const handleClearAppointment = () => {
     setSelectedAppointment(null);
+    setSelectedOrder(null);
     setClientName("");
     setClientPhone("");
     setNotes("");
@@ -216,6 +275,8 @@ export function useCheckout() {
     try {
       const payload = {
         appointment_id: selectedAppointment ? selectedAppointment.id : undefined,
+        order_id: selectedOrder ? selectedOrder.id : undefined,
+        customer_id: selectedOrder?.customer_id || undefined,
         customer_name: clientName.trim() || undefined,
         customer_phone: clientPhone.trim() || undefined,
         include_appointment_services: includeApptServices,
@@ -262,6 +323,7 @@ export function useCheckout() {
   const handleStartNewSale = () => {
     setCompletedInvoice(null);
     setSelectedAppointment(null);
+    setSelectedOrder(null);
     setIncludeApptServices(true);
     setClientName("");
     setClientPhone("");
@@ -304,6 +366,7 @@ export function useCheckout() {
     navigate,
     isLoadingData,
     selectedAppointment,
+    selectedOrder,
     bindAppointment,
     handleClearAppointment,
     recentAppointments,

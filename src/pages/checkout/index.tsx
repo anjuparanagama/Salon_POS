@@ -21,6 +21,7 @@ export function CheckoutPage() {
     navigate,
     isLoadingData,
     selectedAppointment,
+    selectedOrder,
     bindAppointment,
     handleClearAppointment,
     recentAppointments,
@@ -84,7 +85,9 @@ export function CheckoutPage() {
         description={
           selectedAppointment
             ? `Billing & Completing Appointment ${formatAppointmentId(selectedAppointment)}`
-            : "Cashier Terminal for walk-in retail sales and salon services"
+            : selectedOrder
+              ? `Checking out Web Order #${selectedOrder.order_number} · ${selectedOrder.customer_name}`
+              : "Cashier Terminal for walk-in retail sales and salon services"
         }
         isLoading={isLoadingData}
         actions={
