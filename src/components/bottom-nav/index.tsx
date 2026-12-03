@@ -7,6 +7,7 @@ import {
   MoreHorizontal,
   Package,
   Settings,
+  ShoppingBag,
   TrendingDown,
   TrendingUp,
   UserCheck,
@@ -21,6 +22,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAuth } from "../../context/use-auth";
+import { useSubscription } from "../../context/use-subscription";
 import { usePwaInstall } from "../../hooks/usePwaInstall";
 import type { SidebarItem } from "../../interface/routes.types";
 import { ROUTES } from "../../routes/sidebar.routes";
@@ -44,7 +46,8 @@ export function BottomNav({
 }: BottomNavProps) {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [showIosGuide, setShowIosGuide] = useState(false);
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
+  const { hasPageAccess } = useSubscription();
   const { canInstall, isInstalled, isIos, promptInstall } = usePwaInstall();
 
   // Close more menu when route changes
@@ -83,6 +86,7 @@ export function BottomNav({
   };
 
   const isMoreRouteActive = [
+    ROUTES.ORDERS,
     ROUTES.CUSTOMERS,
     ROUTES.STAFF,
     ROUTES.LEDGER_INCOME,
@@ -130,7 +134,22 @@ export function BottomNav({
     },
   ];
 
+  const canAccessWebOrders =
+    hasPageAccess(ROUTES.ORDERS) && hasPermission("viewProducts");
+
   const moreMenuItems = [
+    ...(canAccessWebOrders
+      ? [
+          {
+            label: "Web Orders",
+            href: ROUTES.ORDERS,
+            icon: ShoppingBag,
+            description: "Online retail store orders",
+            badgeColor: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30",
+            iconBg: "bg-fuchsia-500/15 text-fuchsia-400",
+          },
+        ]
+      : []),
     {
       label: "Customers",
       href: ROUTES.CUSTOMERS,
