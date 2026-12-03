@@ -15,20 +15,21 @@ import type {
   TrendChartPoint,
 } from "../../../interface/dashboard.types";
 
-export const SUMMARY_FILTER_OPTIONS: TimeFilterOptionItem<SummaryFilterOption>[] = [
+export const UNIFIED_DASHBOARD_FILTER_OPTIONS: TimeFilterOptionItem<SummaryFilterOption>[] = [
   { label: "Today", value: "today" },
   { label: "This Week", value: "this_week" },
+  { label: "Last 7 Days", value: "7d" },
   { label: "This Month", value: "this_month" },
+  { label: "Last 30 Days", value: "30d" },
   { label: "This Year", value: "this_year" },
 ];
 
-export const CHART_TIME_FILTER_OPTIONS: TimeFilterOptionItem<ChartTimeFilter>[] = [
-  { label: "Last 7 Days", value: "7d" },
-  { label: "Last 30 Days", value: "30d" },
-  { label: "This Year", value: "1y" },
-];
+export const SUMMARY_FILTER_OPTIONS = UNIFIED_DASHBOARD_FILTER_OPTIONS;
 
-export const SUMMARY_DATA: Record<SummaryFilterOption, SummaryMetricCard[]> = {
+export const CHART_TIME_FILTER_OPTIONS: TimeFilterOptionItem<ChartTimeFilter>[] =
+  UNIFIED_DASHBOARD_FILTER_OPTIONS;
+
+export const SUMMARY_DATA: Partial<Record<SummaryFilterOption, SummaryMetricCard[]>> = {
   today: [
     {
       id: "revenues",
@@ -231,7 +232,7 @@ export const SUMMARY_DATA: Record<SummaryFilterOption, SummaryMetricCard[]> = {
   ],
 };
 
-export const SERVICE_ORDERS_DATA: Record<ChartTimeFilter, TrendChartPoint[]> = {
+export const SERVICE_ORDERS_DATA: Partial<Record<ChartTimeFilter, TrendChartPoint[]>> = {
   "7d": [
     { label: "Mon", orders: 24, revenue: 36000 },
     { label: "Tue", orders: 30, revenue: 45000 },
@@ -263,7 +264,7 @@ export const SERVICE_ORDERS_DATA: Record<ChartTimeFilter, TrendChartPoint[]> = {
   ],
 };
 
-export const PRODUCT_ORDERS_DATA: Record<ChartTimeFilter, TrendChartPoint[]> = {
+export const PRODUCT_ORDERS_DATA: Partial<Record<ChartTimeFilter, TrendChartPoint[]>> = {
   "7d": [
     { label: "Mon", orders: 12, revenue: 18000 },
     { label: "Tue", orders: 16, revenue: 24000 },

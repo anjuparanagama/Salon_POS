@@ -71,7 +71,9 @@ export function mapSummaryDtoToCards(
   const subtitleMap: Record<SummaryFilterOption, string> = {
     today: "vs yesterday",
     this_week: "vs last week",
+    "7d": "vs prev 7 days",
     this_month: "vs last month",
+    "30d": "vs prev 30 days",
     this_year: "vs last year",
   };
   const subtitle = subtitleMap[filter] || "vs previous period";

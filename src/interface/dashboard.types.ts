@@ -1,6 +1,12 @@
 import type { ComponentType, SVGProps } from "react";
 
-export type SummaryFilterOption = "today" | "this_week" | "this_month" | "this_year";
+export type SummaryFilterOption =
+  | "today"
+  | "this_week"
+  | "7d"
+  | "this_month"
+  | "30d"
+  | "this_year";
 
 export type SummaryMetricKey =
   | "revenues"
@@ -21,7 +27,14 @@ export type SummaryMetricCard = {
   gradientClass: string;
 };
 
-export type ChartTimeFilter = "7d" | "30d" | "1y";
+export type ChartTimeFilter =
+  | "today"
+  | "this_week"
+  | "7d"
+  | "this_month"
+  | "30d"
+  | "this_year"
+  | "1y";
 
 export type TimeFilterOptionItem<T extends string = string> = {
   label: string;
