@@ -12,6 +12,7 @@ import type {
 import { formatPrice } from "../../../../helpers/price.helper";
 import { formatAppointmentId } from "../../../../helpers/format-id.helper";
 import { getSriLankanPhoneError, sanitizePhoneInput } from "../../../../helpers/phone.helper";
+import { getLocalTodayDateStr, isPastAppointmentDate } from "../../../../helpers/date.helper";
 
 export type AppointmentModalProps = {
   isOpen: boolean;
@@ -85,6 +86,7 @@ function AppointmentForm({
   const [serviceToAdd, setServiceToAdd] = useState<string>("");
   const [serviceError, setServiceError] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [dateError, setDateError] = useState<string | null>(null);
 
   // Initialize selected services (default to empty unless editing or provided)
   const [selectedServices, setSelectedServices] = useState<
@@ -241,6 +243,12 @@ function AppointmentForm({
     if (!formData.clientName.trim()) {
       return;
     }
+    const isDateChanged = !currentAppointmentId || formData.date !== initialValues.date;
+    if (isDateChanged && isPastAppointmentDate(formData.date)) {
+      setDateError("Cannot book or reschedule an appointment to a past date.");
+      return;
+    }
+    setDateError(null);
     if (selectedServices.length === 0) {
       setServiceError("Please select at least one service.");
       return;
@@ -435,11 +443,16 @@ function AppointmentForm({
       <div className="grid grid-cols-2 gap-3">
         <Input
           type="date"
+          min={getLocalTodayDateStr()}
           required
           label="Date *"
           labelClassName="block mb-0 font-medium text-slate-700"
           value={formData.date}
-          onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+          error={dateError || undefined}
+          onChange={(e) => {
+            if (dateError) setDateError(null);
+            setFormData({ ...formData, date: e.target.value });
+          }}
           className="border-slate-200 px-3 py-2 text-slate-900 focus:border-primary focus:ring-primary/20 bg-white"
         />
 
@@ -535,7 +548,7 @@ export function AppointmentModal({
         services: [],
         staffId: staffMembers?.find((s) => s.name === (staffList[0] ?? ""))?.id,
         staffName: staffList[0] ?? "",
-        date: new Date().toISOString().split("T")[0],
+        date: getLocalTodayDateStr(),
         time: "10:00 AM",
         durationMinutes: 0,
         price: 0,

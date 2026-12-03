@@ -18,3 +18,13 @@ export function isFutureAppointmentDate(dateStr?: string | null): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return false;
   return clean > getLocalTodayDateStr();
 }
+
+/**
+ * Returns true if an appointment date (YYYY-MM-DD) is strictly in the past compared to today.
+ */
+export function isPastAppointmentDate(dateStr?: string | null): boolean {
+  if (!dateStr) return false;
+  const clean = dateStr.trim().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return false;
+  return clean < getLocalTodayDateStr();
+}
